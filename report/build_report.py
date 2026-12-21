@@ -281,7 +281,7 @@ def main() -> None:
     doc.add_paragraph()
     p_meta = doc.add_paragraph()
     p_meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rm = p_meta.add_run("Submission Deadline: 3 January 2027, 5:00 PM  |  Semester 1, 2026/2027\nLecturer: [Insert Lecturer Name]  |  Group No.: [Insert Group Number]\nCode Repository: [Insert GitHub Repository URL]")
+    rm = p_meta.add_run("Submission Deadline: 3 January 2027, 5:00 PM  |  Semester 1, 2026/2027\nLecturer: [Insert Lecturer Name]  |  Group No.: [Insert Group Number]\nCode Repository: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall")
     rm.font.size = Pt(10); rm.font.color.rgb = NAVY_RGB; rm.bold = True; rm.font.name = "Calibri"
 
     doc.add_paragraph()

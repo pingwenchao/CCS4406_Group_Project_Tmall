@@ -235,6 +235,7 @@ def main() -> None:
         [
             "PING WENCHAO (226969)  ·  [Teammate 2]  ·  [Teammate 3]  ·  [Teammate 4]  ·  [Teammate 5]",
             "Lecturer: [Insert Lecturer Name]    |    Group No.: [Insert Group No.]    |    Deadline: 3 January 2027, 5:00 PM",
+            "GitHub: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall",
         ],
         border_color=MINT, bg_color=RGBColor(0x16, 0x3A, 0x5A), title_size=13, body_size=12,
     )
