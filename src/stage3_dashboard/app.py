@@ -322,7 +322,7 @@ def main() -> None:
                 title="Observed Repeat Rate by GBT Score Decile",
                 xaxis_title="Score Decile (D1 = Highest Propensity)",
                 yaxis_title="Repeat Rate (%)",
-                height=390, margin=dict(l=30, r=20, t=45, b=35),
+                height=405, margin=dict(l=30, r=20, t=45, b=35),
                 plot_bgcolor="white", yaxis=dict(range=[0, dec_df["rate_pct"].max() * 1.25], gridcolor="#E5ECF2"),
             )
             st.plotly_chart(fig_dec, use_container_width=True)
@@ -332,7 +332,7 @@ def main() -> None:
             fig_roi.add_bar(
                 x=dec_df["label_str"], y=dec_df["est_net_rm"],
                 marker_color=[TEAL if v >= 0 else CRIMSON for v in dec_df["est_net_rm"]],
-                name="Decile Net Contribution (RM)"
+                name="Decile Net (RM)"
             )
             fig_roi.add_trace(go.Scatter(
                 x=dec_df["label_str"], y=dec_df["cum_net_rm"],
@@ -341,10 +341,10 @@ def main() -> None:
             ))
             fig_roi.add_hline(y=0, line_color="#94A3B8", line_width=1)
             fig_roi.update_layout(
-                title="Scenario ROI & Break-Even Simulator (Planning Only)",
+                title=dict(text="Scenario ROI & Break-Even (Planning Only)", y=0.97, yanchor="top", font=dict(size=14)),
                 xaxis_title="Score Decile",
                 yaxis_title="Estimated RM",
-                height=390, margin=dict(l=30, r=20, t=58, b=40),
+                height=405, margin=dict(l=30, r=20, t=86, b=40),
                 plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
             )
@@ -462,8 +462,9 @@ def main() -> None:
                 if isinstance(mt, list) and len(mt) > 0:
                     mt_df = pd.DataFrame(mt).sort_values("month")
                     fig_mt = px.bar(mt_df, x="month", y=["clicks", "favs", "buys"],
-                                    barmode="stack", title=f"Merchant {selected_mid} Monthly Traffic (MongoDB Embedded Array)")
-                    fig_mt.update_layout(height=300, plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"))
+                                    barmode="stack", title=f"Merchant {selected_mid} Monthly Traffic (MongoDB)")
+                    fig_mt.update_layout(height=300, title_font_size=14, margin=dict(l=30, r=15, t=48, b=35),
+                                         plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"))
                     st.plotly_chart(fig_mt, use_container_width=True)
                 else:
                     st.caption("Monthly traffic array available when connected to live MongoDB `merchant_kpis`.")
@@ -635,7 +636,10 @@ def main() -> None:
             col_p1, col_p2 = st.columns(2)
             with col_p1:
                 st.markdown("#### Bronze Parquet Monthly Partitions")
-                st.dataframe(pd.DataFrame(s1["bronze_partitions"]), use_container_width=True, hide_index=True)
+                part_df = pd.DataFrame(s1["bronze_partitions"]).rename(
+                    columns={"month": "Month", "partition_dir": "Partition", "row_count": "Rows", "size_bytes": "Size (Bytes)", "size_mb": "Size (MiB)"}
+                )
+                st.dataframe(part_df, use_container_width=True, hide_index=True)
             with col_p2:
                 st.markdown("#### Pipeline Execution Timings")
                 if data["pipeline_runs"]:

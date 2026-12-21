@@ -39,10 +39,14 @@
 ## Live Demo Runbook (3 Minutes — Zero Failure Checklist)
 
 **Before entering the presentation room:**
-1. Run `.\scripts\start_mongodb.ps1` and confirm `mongod` is listening on `127.0.0.1:27017`.
-2. Start Streamlit in a dedicated terminal: `.\.venv\Scripts\streamlit.exe run src\stage3_dashboard\app.py --server.port 8501`.
-3. Open `http://localhost:8501` and verify sidebar shows green **`● MongoDB 7.0 (Live)`** badge.
-4. Keep `outputs/logs/stage1.log`, `stage2_etl.log`, `stage2_ml.log` open in a second terminal tab as instant pipeline evidence.
+- **Option A — Instant Cloud Live Demo (Recommended / Zero Setup & Backup):**
+  1. Open https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/ in a browser tab before your slot.
+  2. Verify the green sidebar badge reads **`● MongoDB Atlas (Cloud Live)`** with all 5 collections loaded (`266,123` total docs).
+- **Option B — Local MongoDB 7.0 + Localhost:**
+  1. Run `.\scripts\start_mongodb.ps1` and confirm `mongod` is listening on `127.0.0.1:27017`.
+  2. Start Streamlit in a dedicated terminal: `.\.venv\Scripts\streamlit.exe run src\stage3_dashboard\app.py --server.port 8501`.
+  3. Open `http://localhost:8501` and verify sidebar shows green **`● MongoDB 7.0 (Live)`** badge.
+- Keep `outputs/logs/stage1.log`, `stage2_etl.log`, `stage2_ml.log` open in a second terminal tab as instant pipeline evidence.
 
 **During the live demo (3 min exact):**
 - **0:00–0:30 (Pipeline & MongoDB proof):** Show `mongosh` running `countDocuments()` across all 5 collections and one `merchant_kpis` document containing embedded `monthly_traffic`.
@@ -60,8 +64,8 @@
    *Dumping binary archives into GridFS offers no queryable document schema or indexing. We deliberately modeled normalized/embedded NoSQL collections (`pipeline_runs`, `user_profiles`, `merchant_kpis`, `scored_pairs`, `model_metrics`) with compound indexes tailored to dashboard access patterns.*
 3. **Why choose Spark MLlib instead of scikit-learn or DuckDB?**  
    *With 54.93M behavioral rows (1.91 GB), Spark's distributed memory execution, explicit `StructType` ingestion, semi-joins, and broadcast joins scale horizontally beyond single-node RAM, matching CCS4406 Chapter 3 & 4 principles.*
-4. **Why is ROC-AUC ~0.66–0.70 rather than 0.95?**  
-   *Predicting 6-month repeat purchases after a single festival lacks unobserved real-world drivers (prices, discounts, shipping quality, competitor offers). More importantly, Accuracy is deceptive (~93.95% for an all-zero model); our business objective is ranking top-decile prospects, where GBT delivers >2× Lift over random.*
+4. **Why is ROC-AUC ~0.65 (Test ROC-AUC 0.6521; PR-AUC 0.1159 vs 0.0605 baseline) rather than 0.95?**  
+   *Predicting 6-month repeat purchases after a single festival lacks unobserved real-world drivers (prices, discounts, shipping quality, competitor offers). More importantly, Accuracy is deceptive (~93.95% for an all-zero model); our business objective is ranking top-decile prospects, where GBT delivers 2.341× Lift (95% CI: 2.194×–2.483×) over random.*
 5. **How did you prevent data leakage?**  
    *Three controls: (a) excluded 46 post-cutoff events on 12 November; (b) performed a strict buyer-disjoint 60/20/20 split so no buyer appears in two splits; (c) tuned thresholds and selected the champion model strictly on validation AP before touching the test set.*
 6. **Why include `user_info_format1.csv` if demographics have weak signal?**  

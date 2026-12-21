@@ -52,12 +52,19 @@ Stage 3 — Live Interactive Executive BI Dashboard (Streamlit + Plotly + pymong
 
 ```text
 CCS4406_Group_Project_Tmall/
+├── .streamlit/
+│   ├── config.toml                      # Streamlit Cloud theme & server config
+│   └── secrets.toml.example             # Template for MONGODB_URI & MONGODB_DB secrets
 ├── config/pipeline_config.yaml          # Centralized paths, MongoDB & Spark config
+├── notebooks/
+│   └── CCS4406_Tmall_Colab_Pipeline.ipynb # 24-cell interactive Google Colab pipeline
 ├── scripts/
 │   ├── setup_env.ps1                    # Configures portable JDK 17, Hadoop winutils, venv
 │   ├── start_mongodb.ps1                # Starts local MongoDB 7.0 on 127.0.0.1:27017
 │   ├── stop_mongodb.ps1                 # Cleanly shuts down MongoDB
-│   └── run_all.ps1                      # One-command full pipeline execution
+│   ├── sync_local_to_atlas.py           # Syncs local MongoDB collections + indexes to Atlas
+│   ├── run_all.ps1                      # One-command full pipeline execution (Windows)
+│   └── run_all.sh                       # One-command full pipeline execution (Linux / Colab)
 ├── src/
 │   ├── utils/
 │   │   ├── config_loader.py             # Config & portable runtime env injector
@@ -76,13 +83,15 @@ CCS4406_Group_Project_Tmall/
 │   └── metrics/                         # JSON/CSV audit & model metrics artifacts
 ├── report/
 │   ├── build_report.py                  # Auto-generates Word report from live metrics
-│   └── CCS4406_Group_Project_Report.docx
+│   ├── CCS4406_Group_Project_Report.docx
+│   └── CCS4406_Group_Project_Report.pdf
 ├── presentation/
 │   ├── build_slides.py                  # Auto-generates 12-slide 16:9 PPTX w/ speaker notes
 │   ├── CCS4406_Group_Project_Presentation.pptx
 │   └── Presentation_Script_15min.md     # 15-min presentation outline, demo runbook & Q&A
 ├── docker-compose.yml                   # Optional Docker MongoDB 7 + Mongo Express setup
-├── requirements.txt                     # Pinned Python 3.12 dependencies
+├── requirements.txt                     # Lightweight Streamlit Cloud dashboard deps (Python 3.12–3.14)
+├── requirements-pipeline.txt            # Pinned full pipeline deps (Python 3.12 + PySpark 3.5.4)
 └── .gitignore                           # Excludes raw data, .venv, .tools, models, logs
 ```
 

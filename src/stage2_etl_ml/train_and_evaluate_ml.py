@@ -722,7 +722,7 @@ def main() -> None:
     db = client[mongo_cfg["database"]]
     now_iso = datetime.now(timezone.utc).isoformat()
 
-    # 6a. scored_pairs (52,056 docs with compound indexes)
+    # 6a. scored_pairs (52,063 docs with compound indexes)
     sp_col = db[mongo_cfg["collections"]["scored_pairs"]]
     sp_col.drop()
     sp_col.create_index([("gbt_prob", DESCENDING)])
