@@ -522,13 +522,30 @@ def main() -> None:
             "Stored scores come directly from **Spark MLlib GBTClassifier** in MongoDB. "
             "The What-If sensitivity delta uses a lightweight calibrated logistic surrogate for instant sub-10ms browser interaction."
         )
-        sample_pairs = scored_df.head(200)[["user_id", "merchant_id", "gbt_prob"]].copy()
-        sample_pairs["label_txt"] = sample_pairs.apply(
-            lambda r: f"Buyer {int(r.user_id)} × Store {int(r.merchant_id)} (GBT: {r.gbt_prob*100:.1f}%)", axis=1
-        )
-        chosen_idx = st.selectbox("Pick a sample high-ranked pair (or enter custom IDs below)", range(len(sample_pairs)),
-                                  format_func=lambda i: sample_pairs.iloc[i]["label_txt"])
-        base_row = scored_df.iloc[chosen_idx]
+        lookup_mode = st.radio("Lookup Mode", ["Select from Top-200 Ranked Pairs", "Search Custom user_id / merchant_id"], horizontal=True)
+        if lookup_mode == "Select from Top-200 Ranked Pairs":
+            sample_pairs = scored_df.head(200)[["user_id", "merchant_id", "gbt_prob"]].copy()
+            sample_pairs["label_txt"] = sample_pairs.apply(
+                lambda r: f"Buyer {int(r.user_id)} × Store {int(r.merchant_id)} (GBT: {r.gbt_prob*100:.1f}%)", axis=1
+            )
+            chosen_idx = st.selectbox("Pick a sample high-ranked pair", range(len(sample_pairs)),
+                                      format_func=lambda i: sample_pairs.iloc[i]["label_txt"])
+            base_row = scored_df.iloc[chosen_idx]
+        else:
+            cs1, cs2 = st.columns(2)
+            with cs1:
+                q_uid = st.number_input("Buyer user_id (e.g., 36306)", min_value=1, value=int(scored_df.iloc[0]["user_id"]), step=1)
+            with cs2:
+                q_mid = st.number_input("Merchant merchant_id (0 = any store)", min_value=0, value=int(scored_df.iloc[0]["merchant_id"]), step=1)
+            matched = scored_df[scored_df["user_id"] == int(q_uid)]
+            if int(q_mid) > 0:
+                matched = matched[matched["merchant_id"] == int(q_mid)]
+            if matched.empty:
+                st.warning(f"No held-out test pair found for user_id={int(q_uid)}" + (f", merchant_id={int(q_mid)}" if int(q_mid) > 0 else "") + ". Showing top-ranked pair instead.")
+                base_row = scored_df.iloc[0]
+            else:
+                base_row = matched.iloc[0]
+                st.success(f"Matched live record: Buyer `{int(base_row['user_id'])}` × Merchant `{int(base_row['merchant_id'])}`")
 
         col_a, col_b = st.columns([1.0, 1.2])
         with col_a:
@@ -584,8 +601,8 @@ def main() -> None:
         if s1:
             sc = s1["storage_comparison"]
             p1, p2, p3, p4 = st.columns(4)
-            p1.markdown(kpi_card("Raw CSV Size", f"{sc['raw_user_log_csv_mb']:,.1f} MB", f"{s1['row_counts']['user_log_raw']:,} raw rows"), unsafe_allow_html=True)
-            p2.markdown(kpi_card("Bronze Parquet", f"{sc['bronze_user_log_parquet_mb']:,.1f} MB", f"{sc['compression_ratio_x']}× compression ({sc['space_saving_pct']:.1f}% saved)", "teal"), unsafe_allow_html=True)
+            p1.markdown(kpi_card("Raw CSV Size", f"{sc['raw_user_log_csv_mb']:,.1f} MiB", f"{s1['row_counts']['user_log_raw']:,} raw rows"), unsafe_allow_html=True)
+            p2.markdown(kpi_card("Bronze Parquet", f"{sc['bronze_user_log_parquet_mb']:,.1f} MiB", f"{sc['compression_ratio_x']}× compression ({sc['space_saving_pct']:.1f}% saved)", "teal"), unsafe_allow_html=True)
             p3.markdown(kpi_card("Retained Silver Rows", f"{dq['user_log_audit']['retained_row_count']:,}", f"{dq['user_log_audit']['late_events_post_1111_excluded']} late events excluded"), unsafe_allow_html=True)
             p4.markdown(kpi_card("Gold Feature Matrix", f"{dq['gold_features']['row_count']:,} × {dq['gold_features']['feature_count']}", "0 nulls / NaNs verified", "accent"), unsafe_allow_html=True)
 

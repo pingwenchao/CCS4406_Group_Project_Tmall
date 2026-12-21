@@ -73,6 +73,8 @@ CCS4406_Group_Project_Tmall/
 │   ├── build_report.py                  # Auto-generates Word report from live metrics
 │   └── CCS4406_Group_Project_Report.docx
 ├── presentation/
+│   ├── build_slides.py                  # Auto-generates 12-slide 16:9 PPTX w/ speaker notes
+│   ├── CCS4406_Group_Project_Presentation.pptx
 │   └── Presentation_Script_15min.md     # 15-min presentation outline, demo runbook & Q&A
 ├── docker-compose.yml                   # Optional Docker MongoDB 7 + Mongo Express setup
 ├── requirements.txt                     # Pinned Python 3.12 dependencies

@@ -47,12 +47,16 @@ def add_styled_table(doc: Document, headers: list[str], rows: list[list[str]], c
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
+    # Repeat header row cleanly across page breaks
+    hdr_trPr = table.rows[0]._tr.get_or_add_trPr()
+    hdr_trPr.append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
+    hdr_trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
     # Header row
     hdr_cells = table.rows[0].cells
     for j, h in enumerate(headers):
         hdr_cells[j].text = ""
         set_cell_bg(hdr_cells[j], NAVY_HEX)
-        set_cell_margins(hdr_cells[j], top=90, bottom=90, left=100, right=100)
+        set_cell_margins(hdr_cells[j], top=85, bottom=85, left=100, right=100)
         hdr_cells[j].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         p = hdr_cells[j].paragraphs[0]
         r = p.add_run(h)
@@ -62,12 +66,14 @@ def add_styled_table(doc: Document, headers: list[str], rows: list[list[str]], c
         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
     # Body rows
     for i, rdata in enumerate(rows):
-        cells = table.rows[i + 1].cells
+        row = table.rows[i + 1]
+        row._tr.get_or_add_trPr().append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+        cells = row.cells
         bg = LIGHT_HEX if i % 2 == 1 else "FFFFFF"
         for j, val in enumerate(rdata):
             cells[j].text = ""
             set_cell_bg(cells[j], bg)
-            set_cell_margins(cells[j], top=65, bottom=65, left=100, right=100)
+            set_cell_margins(cells[j], top=60, bottom=60, left=100, right=100)
             cells[j].vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             p = cells[j].paragraphs[0]
             r = p.add_run(str(val))
@@ -138,6 +144,7 @@ def add_figure(doc: Document, img_path: Path, caption: str, width_in: float = 6.
         return
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_img.paragraph_format.keep_with_next = True
     p_img.add_run().add_picture(str(img_path), width=Inches(width_in))
     p_cap = doc.add_paragraph()
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -152,11 +159,12 @@ def add_figure(doc: Document, img_path: Path, caption: str, width_in: float = 6.
 
 def add_h1(doc: Document, text: str) -> None:
     p = doc.add_heading(text, level=1)
-    p.paragraph_format.space_before = Pt(14)
-    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_after = Pt(5)
+    p.paragraph_format.keep_with_next = True
     for r in p.runs:
         r.font.name = "Calibri"
-        r.font.size = Pt(15)
+        r.font.size = Pt(14.5)
         r.font.color.rgb = NAVY_RGB
     # Bottom accent border
     pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="10" w:space="3" w:color="{TEAL_HEX}"/></w:pBdr>')
@@ -165,11 +173,12 @@ def add_h1(doc: Document, text: str) -> None:
 
 def add_h2(doc: Document, text: str) -> None:
     p = doc.add_heading(text, level=2)
-    p.paragraph_format.space_before = Pt(10)
-    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(9)
+    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.keep_with_next = True
     for r in p.runs:
         r.font.name = "Calibri"
-        r.font.size = Pt(11.5)
+        r.font.size = Pt(11.2)
         r.font.color.rgb = TEAL_RGB
 
 
@@ -416,6 +425,25 @@ def main() -> None:
         font_size=7.9,
     )
 
+    add_h2(doc, "2.2b Analytical Data Warehouse & Star-Schema Modeling")
+    add_para(
+        doc,
+        "Directly supporting the CCS4406 Data Warehousing syllabus topic, the Gold Lakehouse layer and MongoDB collections follow "
+        "a dimensional star-schema pattern separating granular relationship facts from descriptive buyer, merchant, and temporal dimensions:"
+    )
+    add_styled_table(
+        doc,
+        ["Star-Schema Role", "Analytical Table / Collection", "Grain & Keys", "Measures / Descriptive Attributes"],
+        [
+            ["Fact Table", "gold/pair_features & scored_pairs", "1 row per (user_id, merchant_id) pair", "33 behavioral/affinity features, binary label, lr/rf/gbt_prob, decile"],
+            ["Dimension 1", "dim_buyer → user_profiles", "1 doc per unique user_id (212,062)", "Cleaned age/gender, lifetime events/buys, K-Means persona name"],
+            ["Dimension 2", "dim_merchant → merchant_kpis", "1 doc per merchant_id (1,993)", "Embedded monthly_traffic[] array, baseline rate, within-store Lift & tier"],
+            ["Dimension 3", "dim_time → gold/monthly_funnel", "1 row per month (May–Nov 2015)", "Monthly platform clicks, carts, purchases, favourites & Double 11 share"],
+        ],
+        col_widths=[1.05, 1.9, 1.7, 2.2],
+        font_size=7.9,
+    )
+
     add_h2(doc, "2.3 Documented MongoDB 7.0 NoSQL Schema & Index Design")
     add_styled_table(
         doc,
@@ -564,6 +592,28 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
         col_widths=[1.45, 0.63, 0.63, 0.68, 0.63, 0.72, 0.67, 0.63, 0.66],
         font_size=8.0,
     )
+    add_para(
+        doc,
+        "Model Behavior Interpretation: L2-regularized LogisticRegression (Test AP 0.1130, AUC 0.6459) outperformed bagged "
+        "RandomForestClassifier (Test AP 0.1050, AUC 0.6248) because applying log1p() + StandardScaler plus the binary um_has_prior_touch "
+        "indicator allows a smooth linear boundary to exploit sparse, monotonic behavioral ratios under 6% class imbalance, whereas "
+        "shallow depth-constrained random forest leaves smooth out rare high-propensity pockets. Sequential residual boosting "
+        "(GBTClassifier, Test AP 0.1159, AUC 0.6521) overcomes this by iteratively correcting misranked positive cases, achieving the best AP, AUC, F1, and Brier score."
+    )
+    add_code_block(
+        doc,
+        "Listing 3. Stage 2B Spark MLlib Pipeline & MongoDB compound index creation (train_and_evaluate_ml.py)",
+        """ohe = OneHotEncoder(inputCols=["age_range_clean", "gender_clean"], outputCols=["age_ohe", "gender_ohe"])
+vec = VectorAssembler(inputCols=num_inputs + ["age_ohe", "gender_ohe", "has_demographic_info"], outputCol="raw_features")
+gbt = GBTClassifier(featuresCol="raw_features", labelCol="label", maxDepth=5, maxIter=80, stepSize=0.07, minInstancesPerNode=60, seed=11)
+model = Pipeline(stages=[ohe, vec, gbt]).fit(df_train)
+
+# Publish scored test pairs with compound indexes for sub-second dashboard lookups
+sp_col = db["scored_pairs"]
+sp_col.create_index([("gbt_prob", DESCENDING)])
+sp_col.create_index([("merchant_id", ASCENDING), ("gbt_prob", DESCENDING)])
+sp_col.create_index([("user_id", ASCENDING), ("merchant_id", ASCENDING)], unique=True)""",
+    )
     add_callout(
         doc,
         "Demographic Ablation Finding (user_info_format1.csv)",
@@ -643,13 +693,26 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
         "(3) Merchant Drill-Down using embedded MongoDB monthly traffic arrays, (4) Model Performance & Live Decision Threshold Explorer, "
         "(5) Single-Pair Lookup & What-If Sensitivity Simulator, and (6) Data Pipeline & Governance Audit."
     )
-    for fname, cap in [
-        ("dashboard_live_overview.png", "Figure 7. Live Streamlit executive dashboard connected to MongoDB 7.0 showing Campaign Capacity slider, dynamic Lift KPIs, Decile Lift chart, and interactive ROI Break-Even Simulator."),
-        ("terminal_verification_evidence.png", "Figure 8. Execution verification screenshot capturing real PySpark pipeline stage timings, Parquet partition sizes, and live MongoDB 7.0 mongosh collection & index checks."),
+    add_code_block(
+        doc,
+        "Listing 4. Live MongoDB 7.0 query layer powering the Streamlit executive dashboard (src/stage3_dashboard/app.py)",
+        """client = MongoClient(mongo_cfg["uri"], serverSelectionTimeoutMS=2000)
+client.admin.command("ping")
+db = client[mongo_cfg["database"]]  # ccs4406_tmall_analytics
+pipeline_runs = list(db["pipeline_runs"].find({}, {"_id": 0}))
+summary       = db["model_metrics"].find_one({"metric_key": "summary"}, {"_id": 0})
+scored_df     = pd.DataFrame(list(db["scored_pairs"].find({}, {"_id": 0})))
+merchants_df  = pd.DataFrame(list(db["merchant_kpis"].find({}, {"_id": 0})))  # includes embedded monthly_traffic[]""",
+    )
+    for fname, cap, w_in in [
+        ("dashboard_live_overview.png", "Figure 7. Tab 1 — Live Streamlit executive dashboard connected to MongoDB 7.0 showing Campaign Capacity slider, dynamic Lift KPIs, Decile Lift chart, and interactive ROI Break-Even Simulator.", 6.7),
+        ("dashboard_tabs_2_3_showcase.png", "Figure 8. Live dashboard proof for Tab 2 (K-Means Buyer Personas & Playbooks) and Tab 3 (Merchant Drill-Down powered by embedded MongoDB monthly_traffic[] arrays).", 6.8),
+        ("dashboard_tabs_4_5_6_showcase.png", "Figure 9. Live dashboard proof for Tab 4 (Multi-Model PR/ROC & Threshold Explorer), Tab 5 (Custom Pair Lookup & What-If Simulator), and Tab 6 (Pipeline Audit, Partitions & PDPA Governance).", 6.7),
+        ("terminal_verification_evidence.png", "Figure 10. Execution verification screenshot capturing real PySpark 3.5.4 pipeline logs and live MongoDB 7.0 mongosh collection & index checks.", 6.7),
     ]:
         fpath = screenshots_dir / fname
         if fpath.exists():
-            add_figure(doc, fpath, cap, width_in=6.7)
+            add_figure(doc, fpath, cap, width_in=w_in)
 
     add_h2(doc, "5.1 Actionable Business Recommendations & Differentiated Playbooks")
     add_styled_table(
@@ -695,6 +758,20 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
         "Full source code, configuration YAML, PowerShell lifecycle scripts (setup_env.ps1, start_mongodb.ps1, run_all.ps1), "
         "Docker Compose definition, and pinned Python 3.12 requirements.txt are tracked in a clean Git repository (.gitignore excludes raw archives, "
         "portable toolchains, and local DB binaries). Any evaluator can reproduce the complete pipeline end-to-end with one command: .\\scripts\\run_all.ps1."
+    )
+
+    add_h2(doc, "6.2 CCS4406 Grading Rubric & CLO2 Traceability Matrix")
+    add_styled_table(
+        doc,
+        ["Rubric Criterion (PLO / Weight)", "Exemplary (80–100%) Target", "Concrete Project Evidence"],
+        [
+            ["1. Tool Selection & Pipeline Integration\n(CLO2 / PLO3 — 8% / 32 marks)", "Seamless end-to-end integration of ≥3 tools with fault-free execution", "Parquet Lake (3.84× Snappy) + MongoDB 7.0 (5 indexed cols) + PySpark 3.5.4 + live Streamlit/PyMongo (Sec 1–2, Fig 1, 7–10)"],
+            ["2. Digital Implementation, ML & Dashboard\n(CLO2 / PLO6 — 8% / 32 marks)", "Advanced cleansing, sophisticated ML/stats modeling & interactive dashboard", "46 late clicks removed, 36 features, 3 supervised MLlib models + ablation + Bootstrap CI + K-Means + 6-tab live dashboard (Sec 3–5)"],
+            ["3. Technical Case Study Report\n(CLO2 / PLO6 — 4.5% / 18 marks)", "Publication-grade report, clear diagrams, reproducible repo & strong advice", "12+ page formatted report, Fig 1–10, Listings 1–4, Star-Schema, Git repo, ROI playbooks & 11 APA refs (Sec 1–6)"],
+            ["4. Group Presentation & Live Demo\n(CLO2 / PLO3 — 4.5% / 18 marks)", "Confident 15-min delivery, smooth live demo & authoritative Q&A", "12-slide PPTX deck w/ speaker notes + Presentation_Script_15min.md (demo runbook & 10 prepared Q&A answers)"],
+        ],
+        col_widths=[1.85, 1.95, 3.05],
+        font_size=7.8,
     )
 
     # ==================== REFERENCES ====================
