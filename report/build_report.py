@@ -281,7 +281,7 @@ def main() -> None:
     doc.add_paragraph()
     p_meta = doc.add_paragraph()
     p_meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rm = p_meta.add_run("Submission Deadline: 3 January 2027, 5:00 PM  |  Semester 1, 2026/2027\nLecturer: [Insert Lecturer Name]  |  Group No.: [Insert Group Number]\nCode Repository: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall")
+    rm = p_meta.add_run("Submission Deadline: 3 January 2027, 5:00 PM  |  Semester 1, 2026/2027\nLecturer: [Insert Lecturer Name]  |  Group No.: [Insert Group Number]\nCode Repository: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall\nLive Cloud Dashboard: https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/")
     rm.font.size = Pt(10); rm.font.color.rgb = NAVY_RGB; rm.bold = True; rm.font.name = "Calibri"
 
     doc.add_paragraph()
@@ -688,7 +688,7 @@ sp_col.create_index([("user_id", ASCENDING), ("merchant_id", ASCENDING)], unique
     add_h1(doc, "5. Stage 3: Live Interactive BI Dashboard & Business Recommendations")
     add_para(
         doc,
-        "The live Streamlit + Plotly executive dashboard queries MongoDB 7.0 directly via pymongo (with automatic Gold Parquet fallback if MongoDB is stopped). "
+        "The live Streamlit + Plotly executive dashboard queries MongoDB 7.0 (local or cloud MongoDB Atlas M0: https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/) directly via pymongo (with automatic Gold Parquet fallback if MongoDB is stopped). "
         "It organizes analytics into six interactive tabs: (1) Campaign Capacity & ROI Break-Even Planner, (2) K-Means Customer Personas, "
         "(3) Merchant Drill-Down using embedded MongoDB monthly traffic arrays, (4) Model Performance & Live Decision Threshold Explorer, "
         "(5) Single-Pair Lookup & What-If Sensitivity Simulator, and (6) Data Pipeline & Governance Audit."
@@ -765,7 +765,7 @@ merchants_df  = pd.DataFrame(list(db["merchant_kpis"].find({}, {"_id": 0})))  # 
         doc,
         ["Rubric Criterion (PLO / Weight)", "Exemplary (80–100%) Target", "Concrete Project Evidence"],
         [
-            ["1. Tool Selection & Pipeline Integration\n(CLO2 / PLO3 — 8% / 32 marks)", "Seamless end-to-end integration of ≥3 tools with fault-free execution", "Parquet Lake (3.84× Snappy) + MongoDB 7.0 (5 indexed cols) + PySpark 3.5.4 + live Streamlit/PyMongo (Sec 1–2, Fig 1, 7–10)"],
+            ["1. Tool Selection & Pipeline Integration\n(CLO2 / PLO3 — 8% / 32 marks)", "Seamless end-to-end integration of ≥3 tools with fault-free execution", "Parquet Lake (3.84× Snappy) + MongoDB 7.0 / Atlas (5 indexed cols) + PySpark 3.5.4 + live Streamlit Cloud dashboard (Sec 1–2, Fig 1, 7–10)"],
             ["2. Digital Implementation, ML & Dashboard\n(CLO2 / PLO6 — 8% / 32 marks)", "Advanced cleansing, sophisticated ML/stats modeling & interactive dashboard", "46 late clicks removed, 36 features, 3 supervised MLlib models + ablation + Bootstrap CI + K-Means + 6-tab live dashboard (Sec 3–5)"],
             ["3. Technical Case Study Report\n(CLO2 / PLO6 — 4.5% / 18 marks)", "Publication-grade report, clear diagrams, reproducible repo & strong advice", "12+ page formatted report, Fig 1–10, Listings 1–4, Star-Schema, Git repo, ROI playbooks & 11 APA refs (Sec 1–6)"],
             ["4. Group Presentation & Live Demo\n(CLO2 / PLO3 — 4.5% / 18 marks)", "Confident 15-min delivery, smooth live demo & authoritative Q&A", "12-slide PPTX deck w/ speaker notes + Presentation_Script_15min.md (demo runbook & 10 prepared Q&A answers)"],

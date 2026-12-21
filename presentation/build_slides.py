@@ -235,7 +235,7 @@ def main() -> None:
         [
             "PING WENCHAO (226969)  ·  [Teammate 2]  ·  [Teammate 3]  ·  [Teammate 4]  ·  [Teammate 5]",
             "Lecturer: [Insert Lecturer Name]    |    Group No.: [Insert Group No.]    |    Deadline: 3 January 2027, 5:00 PM",
-            "GitHub: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall",
+            "GitHub: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall   |   Live App: https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/",
         ],
         border_color=MINT, bg_color=RGBColor(0x16, 0x3A, 0x5A), title_size=13, body_size=12,
     )
@@ -399,7 +399,7 @@ def main() -> None:
 
     # ---------- SLIDE 11: LIVE DASHBOARD & VERIFICATION ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
-    add_header(s, "Stage 3: Live MongoDB Dashboard & Execution Evidence", "Zero-error real-time Streamlit + Plotly app connected directly to MongoDB 7.0", 11)
+    add_header(s, "Stage 3: Live MongoDB Dashboard & Execution Evidence", "Live Cloud URL: ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app  (MongoDB Atlas Live)", 11)
     add_pic_fit(s, shots / "dashboard_live_overview.png", 0.4, 1.2, 6.55, 4.85)
     add_pic_fit(s, shots / "terminal_verification_evidence.png", 7.1, 1.2, 5.8, 4.85)
     add_card(s, 0.4, 6.12, 12.5, 0.85, "6 Interactive Modules Verified With Zero DOM Exceptions", [

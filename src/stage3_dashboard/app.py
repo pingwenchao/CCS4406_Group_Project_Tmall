@@ -344,9 +344,9 @@ def main() -> None:
                 title="Scenario ROI & Break-Even Simulator (Planning Only)",
                 xaxis_title="Score Decile",
                 yaxis_title="Estimated RM",
-                height=390, margin=dict(l=30, r=20, t=45, b=35),
+                height=390, margin=dict(l=30, r=20, t=58, b=40),
                 plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"),
-                legend=dict(orientation="h", yanchor="bottom", y=-0.26, x=0),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
             )
             st.plotly_chart(fig_roi, use_container_width=True)
 

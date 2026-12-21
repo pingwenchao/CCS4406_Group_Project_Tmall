@@ -3,6 +3,9 @@
 **End-to-End Pipeline: Medallion Parquet Data Lake + MongoDB 7.0 / Atlas + Apache Spark 3.5 (PySpark SQL & MLlib) + Live Streamlit BI Dashboard**
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pingwenchao/CCS4406_Group_Project_Tmall/blob/main/notebooks/CCS4406_Tmall_Colab_Pipeline.ipynb)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-Streamlit%20Cloud-C83E4D?logo=streamlit&logoColor=white)](https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/)
+
+**Live Cloud Dashboard (MongoDB Atlas Connected):** https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/
 
 Universiti Putra Malaysia (UPM) — Faculty of Computer Science and Information Technology  
 Course: **CCS4406: Big Data Analytics** | Deadline: **3 January 2027, 5:00 PM**
@@ -134,6 +137,7 @@ py -3.12 -m venv .venv
      MONGODB_URI = "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/"
      MONGODB_DB = "ccs4406_tmall_analytics"
      ```
+   - **Live Deployed URL:** https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/ (verified **`● MongoDB Atlas (Cloud Live)`** with all 5 collections and 266,123 docs!)
    - Click **Deploy** — the sidebar will display green **`● MongoDB Atlas (Cloud Live)`**.
 
 ### Linux / Cloud VM Runner
