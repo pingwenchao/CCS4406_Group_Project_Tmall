@@ -1,11 +1,12 @@
 # Lightweight dashboard dependencies (auto-detected by Streamlit Community Cloud)
-# For full PySpark + MLlib + Report + Slides pipeline, install requirements-pipeline.txt
-streamlit==1.40.1
-plotly==5.24.1
-pymongo==4.10.1
-dnspython==2.7.0
-pyarrow==17.0.0
-numpy==1.26.4
-pandas==2.2.3
-pyyaml==6.0.2
-requests==2.32.3
+# Uses >= lower bounds so prebuilt wheels install cleanly on Python 3.12–3.14+.
+# For exact local/Colab PySpark 3.5.4 pins (Python 3.12), use requirements-pipeline.txt
+streamlit>=1.40.0
+plotly>=5.24.0
+pymongo>=4.10.0
+dnspython>=2.7.0
+pyarrow>=18.0.0
+numpy>=1.26.4
+pandas>=2.2.3
+pyyaml>=6.0.2
+requests>=2.32.3
