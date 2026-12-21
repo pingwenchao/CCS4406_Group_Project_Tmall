@@ -1,0 +1,483 @@
+{
+  "generated_at_utc": "2026-12-21T15:02:06.456935+00:00",
+  "spark_version": "3.5.4",
+  "split_stats": [
+    {
+      "split": "Training",
+      "buyers": 127238,
+      "pairs": 156548,
+      "repeats": 9654,
+      "repeat_rate_pct": 6.17
+    },
+    {
+      "split": "Validation",
+      "buyers": 42412,
+      "pairs": 52253,
+      "repeats": 3210,
+      "repeat_rate_pct": 6.14
+    },
+    {
+      "split": "Test",
+      "buyers": 42412,
+      "pairs": 52063,
+      "repeats": 3088,
+      "repeat_rate_pct": 5.93
+    }
+  ],
+  "models": [
+    {
+      "model": "LogisticRegression",
+      "include_demographics": true,
+      "fit_seconds": 14.45,
+      "val_ap": 0.11971,
+      "test_ap": 0.11305,
+      "val_auc": 0.65449,
+      "test_auc": 0.6459,
+      "test_brier": 0.05471,
+      "val_best_f1": 0.18488,
+      "majority_baseline_accuracy": 0.94069,
+      "threshold": 0.08446,
+      "precision": 0.11532,
+      "recall": 0.28595,
+      "f1": 0.16436,
+      "accuracy": 0.82754,
+      "tp": 883,
+      "fp": 6774,
+      "fn": 2205,
+      "tn": 42201
+    },
+    {
+      "model": "RandomForestClassifier",
+      "include_demographics": true,
+      "fit_seconds": 20.67,
+      "val_ap": 0.1155,
+      "test_ap": 0.105,
+      "val_auc": 0.63923,
+      "test_auc": 0.62477,
+      "test_brier": 0.05519,
+      "val_best_f1": 0.17143,
+      "majority_baseline_accuracy": 0.94069,
+      "threshold": 0.06787,
+      "precision": 0.10509,
+      "recall": 0.30473,
+      "f1": 0.15629,
+      "accuracy": 0.80485,
+      "tp": 941,
+      "fp": 8013,
+      "fn": 2147,
+      "tn": 40962
+    },
+    {
+      "model": "GBTClassifier",
+      "include_demographics": true,
+      "fit_seconds": 71.42,
+      "val_ap": 0.12376,
+      "test_ap": 0.11586,
+      "val_auc": 0.6638,
+      "test_auc": 0.65208,
+      "test_brier": 0.05468,
+      "val_best_f1": 0.19104,
+      "majority_baseline_accuracy": 0.94069,
+      "threshold": 0.0872,
+      "precision": 0.12241,
+      "recall": 0.30797,
+      "f1": 0.17519,
+      "accuracy": 0.828,
+      "tp": 951,
+      "fp": 6818,
+      "fn": 2137,
+      "tn": 42157,
+      "hyperparameters": {
+        "maxDepth": 5,
+        "maxIter": 80,
+        "stepSize": 0.07,
+        "minInstancesPerNode": 60
+      },
+      "selected_as_champion": true
+    }
+  ],
+  "gbt_tuning_log": [
+    {
+      "model": "GBT_d4_i60",
+      "include_demographics": true,
+      "fit_seconds": 45.48,
+      "val_ap": 0.12147,
+      "test_ap": 0.11334,
+      "val_auc": 0.65739,
+      "test_auc": 0.64745,
+      "test_brier": 0.05477,
+      "val_best_f1": 0.18535,
+      "majority_baseline_accuracy": 0.94069,
+      "threshold": 0.08261,
+      "precision": 0.11451,
+      "recall": 0.33938,
+      "f1": 0.17124,
+      "accuracy": 0.80516,
+      "tp": 1048,
+      "fp": 8104,
+      "fn": 2040,
+      "tn": 40871,
+      "hyperparameters": {
+        "maxDepth": 4,
+        "maxIter": 60,
+        "stepSize": 0.08,
+        "minInstancesPerNode": 50
+      }
+    },
+    {
+      "model": "GBT_d5_i80",
+      "include_demographics": true,
+      "fit_seconds": 71.42,
+      "val_ap": 0.12376,
+      "test_ap": 0.11586,
+      "val_auc": 0.6638,
+      "test_auc": 0.65208,
+      "test_brier": 0.05468,
+      "val_best_f1": 0.19104,
+      "majority_baseline_accuracy": 0.94069,
+      "threshold": 0.0872,
+      "precision": 0.12241,
+      "recall": 0.30797,
+      "f1": 0.17519,
+      "accuracy": 0.828,
+      "tp": 951,
+      "fp": 6818,
+      "fn": 2137,
+      "tn": 42157,
+      "hyperparameters": {
+        "maxDepth": 5,
+        "maxIter": 80,
+        "stepSize": 0.07,
+        "minInstancesPerNode": 60
+      }
+    }
+  ],
+  "demographic_ablation": {
+    "with_demographics_val_ap": 0.12376,
+    "without_demographics_val_ap": 0.12458,
+    "val_ap_delta": -0.00082,
+    "with_demographics_test_ap": 0.11586,
+    "without_demographics_test_ap": 0.11625,
+    "test_ap_delta": -0.00039,
+    "with_demographics_test_auc": 0.65208,
+    "without_demographics_test_auc": 0.65213,
+    "test_auc_delta": -5e-05
+  },
+  "bootstrap_top10": {
+    "capacity_pct": 10.0,
+    "selected_pairs": 5206,
+    "selected_repeats": 723,
+    "selected_non_repeats": 4483,
+    "unique_selected_buyers": 4943,
+    "expected_random_repeats": 308.78,
+    "selected_repeat_rate_pct": 13.89,
+    "baseline_repeat_rate_pct": 5.93,
+    "repeats_captured_pct": 23.41,
+    "lift_point": 2.341,
+    "bootstrap_iterations": 1000,
+    "ci_95_low": 2.194,
+    "ci_95_high": 2.483
+  },
+  "within_store_summary": {
+    "min_store_test_pairs": 50,
+    "eligible_merchants": 246,
+    "eligible_test_pairs": 29800,
+    "eligible_test_repeats": 1948,
+    "combined_quota_pairs": 2984,
+    "combined_found_repeats": 374,
+    "combined_top10_rate_pct": 12.53,
+    "expected_random_repeats": 195.18,
+    "within_store_lift_x": 1.916
+  },
+  "decile_lifts": [
+    {
+      "decile": 1,
+      "pair_count": 5207,
+      "repeats": 723,
+      "repeat_rate_pct": 13.89,
+      "lift_x": 2.341,
+      "min_score": 0.10009,
+      "max_score": 0.6036,
+      "cum_capture_pct": 23.41,
+      "cum_rate_pct": 13.89,
+      "cum_lift_x": 2.341
+    },
+    {
+      "decile": 2,
+      "pair_count": 5206,
+      "repeats": 462,
+      "repeat_rate_pct": 8.87,
+      "lift_x": 1.496,
+      "min_score": 0.07843,
+      "max_score": 0.10008,
+      "cum_capture_pct": 38.37,
+      "cum_rate_pct": 11.38,
+      "cum_lift_x": 1.919
+    },
+    {
+      "decile": 3,
+      "pair_count": 5206,
+      "repeats": 407,
+      "repeat_rate_pct": 7.82,
+      "lift_x": 1.318,
+      "min_score": 0.0673,
+      "max_score": 0.07842,
+      "cum_capture_pct": 51.55,
+      "cum_rate_pct": 10.19,
+      "cum_lift_x": 1.718
+    },
+    {
+      "decile": 4,
+      "pair_count": 5207,
+      "repeats": 290,
+      "repeat_rate_pct": 5.57,
+      "lift_x": 0.939,
+      "min_score": 0.06028,
+      "max_score": 0.0673,
+      "cum_capture_pct": 60.95,
+      "cum_rate_pct": 9.04,
+      "cum_lift_x": 1.524
+    },
+    {
+      "decile": 5,
+      "pair_count": 5206,
+      "repeats": 275,
+      "repeat_rate_pct": 5.28,
+      "lift_x": 0.891,
+      "min_score": 0.05571,
+      "max_score": 0.06028,
+      "cum_capture_pct": 69.85,
+      "cum_rate_pct": 8.29,
+      "cum_lift_x": 1.397
+    },
+    {
+      "decile": 6,
+      "pair_count": 5206,
+      "repeats": 221,
+      "repeat_rate_pct": 4.25,
+      "lift_x": 0.716,
+      "min_score": 0.05226,
+      "max_score": 0.05571,
+      "cum_capture_pct": 77.01,
+      "cum_rate_pct": 7.61,
+      "cum_lift_x": 1.283
+    },
+    {
+      "decile": 7,
+      "pair_count": 5207,
+      "repeats": 210,
+      "repeat_rate_pct": 4.03,
+      "lift_x": 0.68,
+      "min_score": 0.04907,
+      "max_score": 0.05225,
+      "cum_capture_pct": 83.81,
+      "cum_rate_pct": 7.1,
+      "cum_lift_x": 1.197
+    },
+    {
+      "decile": 8,
+      "pair_count": 5206,
+      "repeats": 183,
+      "repeat_rate_pct": 3.52,
+      "lift_x": 0.593,
+      "min_score": 0.0456,
+      "max_score": 0.04907,
+      "cum_capture_pct": 89.73,
+      "cum_rate_pct": 6.65,
+      "cum_lift_x": 1.122
+    },
+    {
+      "decile": 9,
+      "pair_count": 5206,
+      "repeats": 160,
+      "repeat_rate_pct": 3.07,
+      "lift_x": 0.518,
+      "min_score": 0.04171,
+      "max_score": 0.0456,
+      "cum_capture_pct": 94.92,
+      "cum_rate_pct": 6.26,
+      "cum_lift_x": 1.055
+    },
+    {
+      "decile": 10,
+      "pair_count": 5206,
+      "repeats": 157,
+      "repeat_rate_pct": 3.02,
+      "lift_x": 0.508,
+      "min_score": 0.02995,
+      "max_score": 0.04171,
+      "cum_capture_pct": 100.0,
+      "cum_rate_pct": 5.93,
+      "cum_lift_x": 1.0
+    }
+  ],
+  "feature_importances_top15": [
+    {
+      "feature": "um_distinct_items",
+      "importance": 0.11482,
+      "category": "Buyer-Merchant Pair"
+    },
+    {
+      "feature": "m_buy_to_event_ratio",
+      "importance": 0.07944,
+      "category": "Merchant"
+    },
+    {
+      "feature": "um_buys",
+      "importance": 0.07759,
+      "category": "Buyer-Merchant Pair"
+    },
+    {
+      "feature": "m_distinct_buyers",
+      "importance": 0.0638,
+      "category": "Merchant"
+    },
+    {
+      "feature": "um_span_days",
+      "importance": 0.05529,
+      "category": "Buyer-Merchant Pair"
+    },
+    {
+      "feature": "u_active_days",
+      "importance": 0.05175,
+      "category": "Buyer"
+    },
+    {
+      "feature": "um_distinct_cats",
+      "importance": 0.05025,
+      "category": "Buyer-Merchant Pair"
+    },
+    {
+      "feature": "u_buy_to_event_ratio",
+      "importance": 0.04973,
+      "category": "Buyer"
+    },
+    {
+      "feature": "u_distinct_merchants",
+      "importance": 0.04391,
+      "category": "Buyer"
+    },
+    {
+      "feature": "m_buys",
+      "importance": 0.04022,
+      "category": "Merchant"
+    },
+    {
+      "feature": "u_buys",
+      "importance": 0.03508,
+      "category": "Buyer"
+    },
+    {
+      "feature": "m_favs",
+      "importance": 0.03188,
+      "category": "Merchant"
+    },
+    {
+      "feature": "m_total_events",
+      "importance": 0.03058,
+      "category": "Merchant"
+    },
+    {
+      "feature": "m_clicks",
+      "importance": 0.02553,
+      "category": "Merchant"
+    },
+    {
+      "feature": "um_d11_events",
+      "importance": 0.02229,
+      "category": "Buyer-Merchant Pair"
+    }
+  ],
+  "kmeans_silhouette": [
+    {
+      "k": 2,
+      "silhouette": 0.5243,
+      "wssse": 457290.7
+    },
+    {
+      "k": 3,
+      "silhouette": 0.3867,
+      "wssse": 374078.9
+    },
+    {
+      "k": 4,
+      "silhouette": 0.407,
+      "wssse": 312407.4
+    },
+    {
+      "k": 5,
+      "silhouette": 0.3703,
+      "wssse": 276124.1
+    },
+    {
+      "k": 6,
+      "silhouette": 0.3777,
+      "wssse": 249870.8
+    }
+  ],
+  "kmeans_stat_optimal_k": 2,
+  "kmeans_business_selected_k": 4,
+  "segment_profiles": [
+    {
+      "segment_id": 1,
+      "segment_name": "Casual Browsers",
+      "test_buyers": 13146,
+      "median_events": 34.0,
+      "median_buys": 2.0,
+      "median_active_days": 6.0,
+      "median_merchants": 12.0,
+      "median_favs": 0.0,
+      "mean_buy_ratio_pct": 8.49,
+      "test_pairs": 14477,
+      "test_repeats": 672,
+      "repeat_rate_pct": 4.64,
+      "avg_gbt_score_pct": 5.54
+    },
+    {
+      "segment_id": 0,
+      "segment_name": "Focused Buyers",
+      "test_buyers": 4470,
+      "median_events": 28.0,
+      "median_buys": 7.0,
+      "median_active_days": 7.0,
+      "median_merchants": 11.0,
+      "median_favs": 0.0,
+      "mean_buy_ratio_pct": 28.59,
+      "test_pairs": 5559,
+      "test_repeats": 324,
+      "repeat_rate_pct": 5.83,
+      "avg_gbt_score_pct": 6.26
+    },
+    {
+      "segment_id": 2,
+      "segment_name": "Active Explorers",
+      "test_buyers": 16367,
+      "median_events": 97.0,
+      "median_buys": 7.0,
+      "median_active_days": 16.0,
+      "median_merchants": 29.0,
+      "median_favs": 1.0,
+      "mean_buy_ratio_pct": 7.9,
+      "test_pairs": 20435,
+      "test_repeats": 1245,
+      "repeat_rate_pct": 6.09,
+      "avg_gbt_score_pct": 6.65
+    },
+    {
+      "segment_id": 3,
+      "segment_name": "Power Shoppers",
+      "test_buyers": 8429,
+      "median_events": 268.0,
+      "median_buys": 12.0,
+      "median_active_days": 35.0,
+      "median_merchants": 66.0,
+      "median_favs": 17.0,
+      "mean_buy_ratio_pct": 5.49,
+      "test_pairs": 11592,
+      "test_repeats": 847,
+      "repeat_rate_pct": 7.31,
+      "avg_gbt_score_pct": 7.77
+    }
+  ],
+  "elapsed_seconds": 421.06
+}

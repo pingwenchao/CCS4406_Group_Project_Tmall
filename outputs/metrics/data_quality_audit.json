@@ -1,0 +1,91 @@
+{
+  "stage": "stage2a_etl_features",
+  "executed_at_utc": "2026-12-21T14:55:33.719212+00:00",
+  "user_log_audit": {
+    "raw_row_count": 54925330,
+    "null_counts_by_column": {
+      "user_id": 0,
+      "item_id": 0,
+      "cat_id": 0,
+      "seller_id": 0,
+      "brand_id": 91015,
+      "time_stamp": 0,
+      "action_type": 0
+    },
+    "invalid_action_type_rows": 0,
+    "late_events_post_1111_excluded": 46,
+    "late_events_action_dist": {
+      "0": 46
+    },
+    "exact_duplicate_rows_retained": 13750198,
+    "exact_duplicate_pct": 25.03,
+    "retained_row_count": 54925284,
+    "date_range_min": "2015-05-11",
+    "date_range_max": "2015-11-11",
+    "action_totals_retained": {
+      "clicks_0": 48550667,
+      "carts_1": 76750,
+      "purchases_2": 3292144,
+      "favourites_3": 3005723
+    }
+  },
+  "user_info_audit": {
+    "raw_row_count": 424170,
+    "age_null": 2217,
+    "age_zero_unknown": 92914,
+    "gender_null": 6436,
+    "gender_two_unknown": 10426,
+    "labeled_pair_demographic_coverage_pct": 98.73
+  },
+  "train_labels_audit": {
+    "row_count": 260864,
+    "distinct_pairs": 260864,
+    "positive_repeats": 15952,
+    "negative_non_repeats": 244912,
+    "positive_rate_pct": 6.12
+  },
+  "gold_features": {
+    "row_count": 260864,
+    "feature_count": 36,
+    "feature_columns": [
+      "u_total_events",
+      "u_clicks",
+      "u_carts",
+      "u_buys",
+      "u_favs",
+      "u_active_days",
+      "u_distinct_merchants",
+      "u_distinct_bought_merchants",
+      "u_buy_to_event_ratio",
+      "m_total_events",
+      "m_clicks",
+      "m_buys",
+      "m_favs",
+      "m_distinct_buyers",
+      "m_buy_to_event_ratio",
+      "um_total_events",
+      "um_clicks",
+      "um_carts",
+      "um_buys",
+      "um_favs",
+      "um_distinct_items",
+      "um_distinct_cats",
+      "um_distinct_known_brands",
+      "um_active_days",
+      "um_span_days",
+      "um_pre_d11_events",
+      "um_d11_events",
+      "um_has_prior_touch",
+      "um_recency_days",
+      "um_share_of_u_events",
+      "um_share_of_u_buys",
+      "um_click_share",
+      "um_d11_event_share",
+      "age_range_clean",
+      "gender_clean",
+      "has_demographic_info"
+    ],
+    "total_null_or_nan_values": 0
+  },
+  "elapsed_seconds": 131.39
+}

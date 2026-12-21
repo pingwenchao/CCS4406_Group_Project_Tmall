@@ -1,0 +1,69 @@
+=== MongoDB Server Version ===
+MongoDB v7.0.14
+
+=== Collections & Document Counts (ccs4406_tmall_analytics) ===
+  merchant_kpis: 1993
+  model_metrics: 2
+  pipeline_runs: 3
+  scored_pairs: 52063
+  user_profiles: 212062
+
+=== Indexes on scored_pairs ===
+  _id_ -> {"_id":1}
+  gbt_prob_-1 -> {"gbt_prob":-1}
+  merchant_id_1_gbt_prob_-1 -> {"merchant_id":1,"gbt_prob":-1}
+  user_id_1_merchant_id_1 -> {"user_id":1,"merchant_id":1} [UNIQUE]
+  segment_id_1_gbt_prob_-1 -> {"segment_id":1,"gbt_prob":-1}
+
+=== Sample merchant_kpis Document (with embedded monthly_traffic) ===
+{
+  "merchant_id": 10,
+  "total_events_raw": 21188,
+  "total_clicks_raw": 19125,
+  "total_carts_raw": 64,
+  "total_buys_raw": 1133,
+  "total_favs_raw": 866,
+  "ingested_at_utc": "2026-12-21T14:52:58.757569+00:00",
+  "stage": "stage2_enriched",
+  "baseline_rate_pct": 2.11,
+  "eligible_50plus": true,
+  "expected_random_repeats": 0.211,
+  "outreach_tier": "Tier 1 (High Lift)",
+  "quota_top10": 10,
+  "test_pairs": 95,
+  "test_repeats": 2,
+  "top10_rate_pct": 10,
+  "top10_repeats": 1,
+  "within_store_lift_x": 4.75,
+  "monthly_traffic_months": 7,
+  "monthly_traffic_sample": [
+    {
+      "month": 5,
+      "events": 181,
+      "clicks": 141,
+      "carts": 0,
+      "buys": 23,
+      "favs": 17
+    },
+    {
+      "month": 6,
+      "events": 353,
+      "clicks": 323,
+      "carts": 0,
+      "buys": 24,
+      "favs": 6
+    }
+  ]
+}
+
+=== Sample Top-1 scored_pairs Document ===
+{
+  "user_id": 36306,
+  "merchant_id": 2459,
+  "label": 0,
+  "lr_prob": 0.21622577009140265,
+  "rf_prob": 0.18942389358786155,
+  "gbt_prob": 0.6036032423457305,
+  "decile": 1,
+  "segment_name": "Casual Browsers"
+}

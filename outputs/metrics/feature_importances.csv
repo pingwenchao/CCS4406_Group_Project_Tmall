@@ -1,0 +1,37 @@
+feature,importance,category
+um_distinct_items,0.11482,Buyer-Merchant Pair
+m_buy_to_event_ratio,0.07944,Merchant
+um_buys,0.07759,Buyer-Merchant Pair
+m_distinct_buyers,0.0638,Merchant
+um_span_days,0.05529,Buyer-Merchant Pair
+u_active_days,0.05175,Buyer
+um_distinct_cats,0.05025,Buyer-Merchant Pair
+u_buy_to_event_ratio,0.04973,Buyer
+u_distinct_merchants,0.04391,Buyer
+m_buys,0.04022,Merchant
+u_buys,0.03508,Buyer
+m_favs,0.03188,Merchant
+m_total_events,0.03058,Merchant
+m_clicks,0.02553,Merchant
+um_d11_events,0.02229,Buyer-Merchant Pair
+um_click_share,0.02176,Affinity Ratio
+um_active_days,0.02017,Buyer-Merchant Pair
+u_favs,0.01921,Buyer
+age_range_clean,0.01835,Demographic
+um_share_of_u_events,0.01829,Affinity Ratio
+um_recency_days,0.01574,Buyer-Merchant Pair
+um_share_of_u_buys,0.01392,Affinity Ratio
+u_clicks,0.0131,Buyer
+um_pre_d11_events,0.01188,Buyer-Merchant Pair
+u_distinct_bought_merchants,0.01098,Buyer
+um_distinct_known_brands,0.01016,Buyer-Merchant Pair
+um_favs,0.00953,Buyer-Merchant Pair
+um_d11_event_share,0.0089,Affinity Ratio
+um_clicks,0.00662,Buyer-Merchant Pair
+um_carts,0.00582,Buyer-Merchant Pair
+gender_clean,0.00558,Demographic
+um_total_events,0.00483,Buyer-Merchant Pair
+u_total_events,0.00476,Buyer
+u_carts,0.0028,Buyer
+has_demographic_info,0.00106,Demographic
+um_has_prior_touch,0.0,Buyer-Merchant Pair

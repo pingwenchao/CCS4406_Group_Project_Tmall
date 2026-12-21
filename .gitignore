@@ -1,0 +1,27 @@
+# Virtual environments & portable toolchains
+.venv/
+.tools/
+
+# Raw data, data lake partitions, local MongoDB storage, Spark temp
+data/raw/
+data/lake/
+data/mongodb_data/
+data/spark_tmp/
+
+# Trained binary models (reproducible via pipeline)
+models/
+
+# Python caches & logs
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+outputs/logs/*.log
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+~$*

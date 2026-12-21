@@ -1,0 +1,40 @@
+{
+  "source": "Kaggle (Mirror of Alibaba Tianchi IJCAI-15 Repeat Buyers Competition)",
+  "kaggle_slug": "siddikaatiya/tmall-tianchi4",
+  "download_url": "https://www.kaggle.com/api/v1/datasets/download/siddikaatiya/tmall-tianchi4",
+  "downloaded_at_utc": "2026-12-21T14:41:50.683871+00:00",
+  "archive_path": "data/raw/tmall_kaggle.zip",
+  "archive_size_bytes": 759310665,
+  "archive_sha256": "57c1b9d797d8c8b8c5fc2c12bc5db68307a6f0465582fa56a3e26846ea2b72d3",
+  "extracted_files": [
+    {
+      "file": "user_log_format1.csv",
+      "archive_member": "data_format1/data_format1/user_log_format1.csv",
+      "size_bytes": 1910208392,
+      "size_mb": 1821.72,
+      "row_count_excl_header": 54925330
+    },
+    {
+      "file": "user_info_format1.csv",
+      "archive_member": "data_format1/data_format1/user_info_format1.csv",
+      "size_bytes": 4546137,
+      "size_mb": 4.34,
+      "row_count_excl_header": 424170
+    },
+    {
+      "file": "train_format1.csv",
+      "archive_member": "data_format1/data_format1/train_format1.csv",
+      "size_bytes": 3530906,
+      "size_mb": 3.37,
+      "row_count_excl_header": 260864
+    },
+    {
+      "file": "test_format1.csv",
+      "archive_member": "data_format1/data_format1/test_format1.csv",
+      "size_bytes": 3277697,
+      "size_mb": 3.13,
+      "row_count_excl_header": 261477
+    }
+  ],
+  "elapsed_seconds": 11.78
+}

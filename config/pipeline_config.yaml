@@ -1,0 +1,61 @@
+project:
+  name: "CCS4406_Group_Project_Tmall"
+  course: "CCS4406 Big Data Analytics"
+  institution: "Universiti Putra Malaysia (UPM)"
+  title: "Predicting Repeat Purchases After Tmall's Double 11: An End-to-End PySpark, MongoDB & Interactive BI Pipeline"
+
+paths:
+  raw_dir: "data/raw"
+  raw_zip: "data/raw/tmall_kaggle.zip"
+  format1_dir: "data/raw/format1"
+  bronze_dir: "data/lake/bronze"
+  silver_dir: "data/lake/silver"
+  gold_dir: "data/lake/gold"
+  mongodb_data_dir: "data/mongodb_data"
+  spark_tmp_dir: "data/spark_tmp"
+  models_dir: "models"
+  figures_dir: "outputs/figures"
+  screenshots_dir: "outputs/figures/screenshots"
+  metrics_dir: "outputs/metrics"
+  logs_dir: "outputs/logs"
+  report_dir: "report"
+
+dataset:
+  source: "Kaggle (Mirror of Alibaba Tianchi IJCAI-15 Repeat Buyers Competition)"
+  kaggle_slug: "siddikaatiya/tmall-tianchi4"
+  download_url: "https://www.kaggle.com/api/v1/datasets/download/siddikaatiya/tmall-tianchi4"
+  expected_files:
+    - "user_log_format1.csv"
+    - "user_info_format1.csv"
+    - "train_format1.csv"
+    - "test_format1.csv"
+
+mongodb:
+  uri: "mongodb://127.0.0.1:27017"
+  database: "ccs4406_tmall_analytics"
+  collections:
+    pipeline_runs: "pipeline_runs"
+    user_profiles: "user_profiles"
+    merchant_kpis: "merchant_kpis"
+    scored_pairs: "scored_pairs"
+    model_metrics: "model_metrics"
+
+spark:
+  master: "local[8]"
+  driver_memory: "6g"
+  shuffle_partitions: 32
+  parquet_compression: "snappy"
+  ui_enabled: true
+
+modeling:
+  test_seed: 4406
+  val_seed: 11
+  model_seed: 11
+  test_fraction: 0.20
+  val_fraction_of_rem: 0.25
+  cutoff_mmdd: "1111"
+  reference_year: 2015
+  min_store_test_pairs: 50
+  bootstrap_iterations: 1000
+  default_review_capacity: 0.10
+  kmeans_k_candidates: [2, 3, 4, 5, 6]

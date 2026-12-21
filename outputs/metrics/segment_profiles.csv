@@ -1,0 +1,5 @@
+segment_id,segment_name,test_buyers,median_events,median_buys,median_active_days,median_merchants,median_favs,mean_buy_ratio_pct,test_pairs,test_repeats,repeat_rate_pct,avg_gbt_score_pct
+1,Casual Browsers,13146,34.0,2.0,6.0,12.0,0.0,8.49,14477,672,4.64,5.54
+0,Focused Buyers,4470,28.0,7.0,7.0,11.0,0.0,28.59,5559,324,5.83,6.26
+2,Active Explorers,16367,97.0,7.0,16.0,29.0,1.0,7.9,20435,1245,6.09,6.65
+3,Power Shoppers,8429,268.0,12.0,35.0,66.0,17.0,5.49,11592,847,7.31,7.77

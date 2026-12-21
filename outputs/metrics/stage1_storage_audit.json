@@ -1,0 +1,79 @@
+{
+  "stage": "stage1_ingestion",
+  "executed_at_utc": "2026-12-21T14:52:58.757569+00:00",
+  "spark_version": "3.5.4",
+  "spark_master": "local[8]",
+  "parquet_compression": "snappy",
+  "source_archive_sha256": "57c1b9d797d8c8b8c5fc2c12bc5db68307a6f0465582fa56a3e26846ea2b72d3",
+  "row_counts": {
+    "user_log_raw": 54925330,
+    "user_info_raw": 424170,
+    "train_labels_raw": 260864,
+    "distinct_labeled_buyers": 212062,
+    "distinct_labeled_merchants": 1993
+  },
+  "storage_comparison": {
+    "raw_user_log_csv_bytes": 1910208392,
+    "raw_user_log_csv_mb": 1821.72,
+    "bronze_user_log_parquet_bytes": 498055306,
+    "bronze_user_log_parquet_mb": 474.98,
+    "compression_ratio_x": 3.84,
+    "space_saving_pct": 73.93
+  },
+  "bronze_partitions": [
+    {
+      "month": 5,
+      "partition_dir": "month=5",
+      "row_count": 2765666,
+      "size_bytes": 24201093,
+      "size_mb": 23.08
+    },
+    {
+      "month": 6,
+      "partition_dir": "month=6",
+      "row_count": 6356739,
+      "size_bytes": 58634098,
+      "size_mb": 55.92
+    },
+    {
+      "month": 7,
+      "partition_dir": "month=7",
+      "row_count": 4884718,
+      "size_bytes": 47428937,
+      "size_mb": 45.23
+    },
+    {
+      "month": 8,
+      "partition_dir": "month=8",
+      "row_count": 5180187,
+      "size_bytes": 48082022,
+      "size_mb": 45.85
+    },
+    {
+      "month": 9,
+      "partition_dir": "month=9",
+      "row_count": 6437179,
+      "size_bytes": 61391765,
+      "size_mb": 58.55
+    },
+    {
+      "month": 10,
+      "partition_dir": "month=10",
+      "row_count": 8698747,
+      "size_bytes": 84728890,
+      "size_mb": 80.8
+    },
+    {
+      "month": 11,
+      "partition_dir": "month=11",
+      "row_count": 20602094,
+      "size_bytes": 173588493,
+      "size_mb": 165.55
+    }
+  ],
+  "mongodb_stage1_counts": {
+    "user_profiles": 212062,
+    "merchant_kpis": 1993
+  },
+  "elapsed_seconds": 85.49
+}
