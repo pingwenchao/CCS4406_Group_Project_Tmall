@@ -18,7 +18,8 @@ __pycache__/
 *.pyd
 outputs/logs/*.log
 
-# OS / IDE metadata
+# OS / IDE / Secrets metadata
+.streamlit/secrets.toml
 .DS_Store
 Thumbs.db
 .vscode/

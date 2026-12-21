@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -67,15 +68,36 @@ def get_config():
     return load_config()
 
 
+def resolve_mongo_settings(mongo_cfg: dict) -> tuple[str, str]:
+    """Resolve MongoDB URI & DB: st.secrets -> environment variables -> pipeline_config.yaml."""
+    uri = mongo_cfg["uri"]
+    db_name = mongo_cfg["database"]
+    if os.environ.get("MONGODB_URI"):
+        uri = os.environ["MONGODB_URI"]
+    if os.environ.get("MONGODB_DB"):
+        db_name = os.environ["MONGODB_DB"]
+    try:
+        if "MONGODB_URI" in st.secrets:
+            uri = str(st.secrets["MONGODB_URI"])
+        if "MONGODB_DB" in st.secrets:
+            db_name = str(st.secrets["MONGODB_DB"])
+    except Exception:
+        # No secrets.toml present in local run
+        pass
+    return uri, db_name
+
+
 @st.cache_data(ttl=120, show_spinner=False)
 def load_all_data() -> dict:
-    """Load live data from MongoDB 7.0; transparently fall back to Gold Parquet if offline."""
+    """Load live data from MongoDB Atlas/Local; transparently fall back to Gold Parquet if offline."""
     cfg = get_config()
     metrics_dir: Path = cfg["abs_paths"]["metrics_dir"]
     gold_dir: Path = cfg["abs_paths"]["gold_dir"]
     mongo_cfg = cfg["mongodb"]
+    mongo_uri, mongo_db = resolve_mongo_settings(mongo_cfg)
 
-    source_mode = "MongoDB 7.0 (Live)"
+    is_cloud_atlas = ("mongodb+srv://" in mongo_uri) or ("127.0.0.1" not in mongo_uri and "localhost" not in mongo_uri)
+    source_mode = "MongoDB Atlas (Cloud Live)" if is_cloud_atlas else "MongoDB 7.0 (Local Live)"
     mongo_counts: dict[str, int] = {}
     pipeline_runs: list[dict] = []
     scored_df = pd.DataFrame()
@@ -84,9 +106,9 @@ def load_all_data() -> dict:
     curves: dict = {}
 
     try:
-        client = MongoClient(mongo_cfg["uri"], serverSelectionTimeoutMS=2000)
+        client = MongoClient(mongo_uri, serverSelectionTimeoutMS=8000)
         client.admin.command("ping")
-        db = client[mongo_cfg["database"]]
+        db = client[mongo_db]
         for cname in mongo_cfg["collections"].values():
             mongo_counts[cname] = int(db[cname].count_documents({}))
 
@@ -98,10 +120,13 @@ def load_all_data() -> dict:
         if cur_doc:
             curves = cur_doc.get("curves", {})
 
-        sp_cursor = db[mongo_cfg["collections"]["scored_pairs"]].find({}, {"_id": 0})
+        sp_cursor = db[mongo_cfg["collections"]["scored_pairs"]].find(
+            {},
+            {"_id": 0},
+        ).batch_size(5000)
         scored_df = pd.DataFrame(list(sp_cursor))
 
-        mk_cursor = db[mongo_cfg["collections"]["merchant_kpis"]].find({}, {"_id": 0})
+        mk_cursor = db[mongo_cfg["collections"]["merchant_kpis"]].find({}, {"_id": 0}).batch_size(500)
         merchants_df = pd.DataFrame(list(mk_cursor))
         client.close()
     except Exception as exc:

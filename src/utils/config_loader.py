@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,21 @@ def load_config() -> dict[str, Any]:
     with CONFIG_PATH.open("r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     cfg["project_root"] = str(PROJECT_ROOT)
+
+    # Environment variable overrides for MongoDB Atlas, Google Colab & Cloud VMs
+    mongo_uri = os.environ.get("MONGODB_URI")
+    if mongo_uri:
+        cfg["mongodb"]["uri"] = mongo_uri
+    mongo_db = os.environ.get("MONGODB_DB")
+    if mongo_db:
+        cfg["mongodb"]["database"] = mongo_db
+    spark_master = os.environ.get("SPARK_MASTER")
+    if spark_master:
+        cfg["spark"]["master"] = spark_master
+    spark_mem = os.environ.get("SPARK_DRIVER_MEMORY")
+    if spark_mem:
+        cfg["spark"]["driver_memory"] = spark_mem
+
     # Resolve absolute paths alongside relative paths
     resolved_paths: dict[str, Path] = {}
     for key, rel in cfg["paths"].items():
@@ -26,12 +42,19 @@ def load_config() -> dict[str, Any]:
 
 
 def ensure_portable_env() -> dict[str, str]:
-    """Point JAVA_HOME, HADOOP_HOME, and PYSPARK_PYTHON to project-local portable tools."""
+    """Point JAVA_HOME, HADOOP_HOME, and PYSPARK_PYTHON to project-local tools on Windows."""
+    applied: dict[str, str] = {}
+    if sys.platform != "win32":
+        # On Linux / Google Colab / Cloud VMs, use system Java 17 and active Python
+        os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+        os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
+        applied["PYSPARK_PYTHON"] = os.environ["PYSPARK_PYTHON"]
+        return applied
+
     jdk17_dir = PROJECT_ROOT / ".tools" / "jdk17"
     hadoop_dir = PROJECT_ROOT / ".tools" / "hadoop"
     venv_python = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 
-    applied: dict[str, str] = {}
     if (jdk17_dir / "bin" / "java.exe").exists():
         os.environ["JAVA_HOME"] = str(jdk17_dir)
         applied["JAVA_HOME"] = str(jdk17_dir)

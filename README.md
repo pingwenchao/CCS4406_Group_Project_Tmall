@@ -1,6 +1,8 @@
 # CCS4406 Big Data Analytics — Group Project
 ## Predicting Repeat Purchases After Tmall's Double 11
-**End-to-End Pipeline: Medallion Parquet Data Lake + MongoDB 7.0 + Apache Spark 3.5 (PySpark SQL & MLlib) + Live Streamlit BI Dashboard**
+**End-to-End Pipeline: Medallion Parquet Data Lake + MongoDB 7.0 / Atlas + Apache Spark 3.5 (PySpark SQL & MLlib) + Live Streamlit BI Dashboard**
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pingwenchao/CCS4406_Group_Project_Tmall/blob/main/notebooks/CCS4406_Tmall_Colab_Pipeline.ipynb)
 
 Universiti Putra Malaysia (UPM) — Faculty of Computer Science and Information Technology  
 Course: **CCS4406: Big Data Analytics** | Deadline: **3 January 2027, 5:00 PM**
@@ -91,17 +93,54 @@ CCS4406_Group_Project_Tmall/
 - Hadoop 3.3.6 `winutils.exe` & `hadoop.dll` in `.tools/hadoop/bin`
 - **MongoDB 7.0** binary in `.tools/mongodb/bin` (or run `docker compose up -d`)
 
-### Quick Start
+### Quick Start (Local Windows)
 ```powershell
-# 1. Create Python 3.12 virtual environment & install pinned packages
+# 1. Create Python 3.12 virtual environment & install full pipeline packages
 py -3.12 -m venv .venv
-.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\pip install -r requirements-pipeline.txt
 
 # 2. Run the entire end-to-end pipeline (download -> Stage 1 -> Stage 2A -> Stage 2B -> Charts)
 .\scripts\run_all.ps1
 
 # 3. Launch the live interactive dashboard
 .\.venv\Scripts\streamlit.exe run src\stage3_dashboard\app.py
+```
+
+---
+
+## Cloud Deployment Guide (Free Tier: MongoDB Atlas + Google Colab + Streamlit Cloud)
+
+1. **Create Free MongoDB Atlas M0 Cluster (512 MB, `ap-southeast-1`)**
+   - Create a database user and allow `0.0.0.0/0` in Network Access.
+   - Copy your connection string (`mongodb+srv://<user>:<password>@<cluster>.mongodb.net/`).
+
+2. **Populate MongoDB Atlas (Choose Either Option)**
+   - **Option A — Instant Sync from Local (10–30s):**
+     ```powershell
+     .\scripts\start_mongodb.ps1
+     $env:MONGODB_URI = "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/"
+     .\.venv\Scripts\python.exe scripts\sync_local_to_atlas.py
+     ```
+     *(Pass `--skip-user-profiles` if you want a smaller dashboard-only sync excluding the 212k `user_profiles` docs.)*
+   - **Option B — Full Cloud Re-run on Google Colab:**
+     - Click the **Open in Colab** badge at the top of this README (`notebooks/CCS4406_Tmall_Colab_Pipeline.ipynb`).
+     - Add `MONGODB_URI` to Colab Secrets and click **Runtime → Run all** (installs OpenJDK 17, runs PySpark 3.5 on all 54.93M rows, and publishes directly to Atlas).
+
+3. **Deploy Public Dashboard on Streamlit Community Cloud**
+   - Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub → select `pingwenchao/CCS4406_Group_Project_Tmall`, branch `main`, main file `src/stage3_dashboard/app.py`.
+   - It automatically installs the lightweight `requirements.txt` (no 317 MB PySpark wheel needed!).
+   - In **Advanced Settings → Secrets**, paste (see `.streamlit/secrets.toml.example`):
+     ```toml
+     MONGODB_URI = "mongodb+srv://<user>:<password>@<cluster>.mongodb.net/"
+     MONGODB_DB = "ccs4406_tmall_analytics"
+     ```
+   - Click **Deploy** — the sidebar will display green **`● MongoDB Atlas (Cloud Live)`**.
+
+### Linux / Cloud VM Runner
+```bash
+pip install -r requirements-pipeline.txt
+export MONGODB_URI="mongodb+srv://..."   # or run: docker compose up -d
+bash scripts/run_all.sh
 ```
 
 ### Verify MongoDB Collections
