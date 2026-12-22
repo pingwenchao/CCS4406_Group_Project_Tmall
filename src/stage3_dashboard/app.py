@@ -88,6 +88,16 @@ st.markdown(
     .kpi-label {{ color: #52667A; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }}
     .kpi-value {{ color: {NAVY}; font-size: 1.85rem; font-weight: 800; margin: 2px 0; }}
     .kpi-sub {{ color: #6B7C8D; font-size: 0.78rem; }}
+    .mini-card {{
+        background: #FFFFFF;
+        border: 1px solid #DDE5ED;
+        border-top: 3px solid {TEAL};
+        border-radius: 8px;
+        padding: 10px 12px;
+        min-height: 70px;
+    }}
+    .mini-label {{ color: #52667A; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }}
+    .mini-value {{ font-size: 1.05rem; font-weight: 700; color: {NAVY}; line-height: 1.25; white-space: normal; }}
     .banner {{
         background: linear-gradient(90deg, {NAVY} 0%, #1D5B79 100%);
         color: white;
@@ -310,6 +320,15 @@ def kpi_card(label: str, value: str, sub: str, accent: str = "") -> str:
         <div class="kpi-label">{label}</div>
         <div class="kpi-value">{value}</div>
         <div class="kpi-sub">{sub}</div>
+    </div>
+    """
+
+
+def mini_card(label: str, value: str) -> str:
+    return f"""
+    <div class="mini-card">
+        <div class="mini-label">{label}</div>
+        <div class="mini-value">{value}</div>
     </div>
     """
 
@@ -715,7 +734,7 @@ def main() -> None:
                 sc_df = elig_merchants.copy()
                 if "outreach_tier" not in sc_df.columns:
                     sc_df["outreach_tier"] = "Eligible"
-                ov1, ov2 = st.columns([1.35, 1.0])
+                ov1, ov2 = st.columns([1.22, 1.08])
                 with ov1:
                     fig_ms = px.scatter(
                         sc_df,
@@ -747,7 +766,17 @@ def main() -> None:
                 with ov2:
                     st.markdown("#### Top 10 Eligible Stores by Lift")
                     lb_cols = ["merchant_id", "test_pairs", "baseline_rate_pct", "top10_rate_pct", "within_store_lift_x"]
-                    lb_df = sc_df.sort_values("within_store_lift_x", ascending=False)[[c for c in lb_cols if c in sc_df.columns]].head(10)
+                    lb_df = sc_df.sort_values("within_store_lift_x", ascending=False)[[c for c in lb_cols if c in sc_df.columns]].head(10).copy()
+                    for rcol in ["baseline_rate_pct", "top10_rate_pct", "within_store_lift_x"]:
+                        if rcol in lb_df.columns:
+                            lb_df[rcol] = lb_df[rcol].astype(float).round(2)
+                    lb_df = lb_df.rename(columns={
+                        "merchant_id": "Merchant",
+                        "test_pairs": "Pairs",
+                        "baseline_rate_pct": "Base %",
+                        "top10_rate_pct": "Top10 %",
+                        "within_store_lift_x": "Lift (×)",
+                    })
                     st.dataframe(lb_df, use_container_width=True, hide_index=True, height=280)
 
             st.divider()
@@ -959,11 +988,11 @@ def main() -> None:
             if user_profile_doc:
                 st.markdown(f"#### MongoDB `user_profiles` Document — Buyer `{int(q_uid)}` (All 212,062 Buyers)")
                 u_c1, u_c2, u_c3, u_c4, u_c5 = st.columns(5)
-                u_c1.metric("Persona", str(user_profile_doc.get("segment_name", "N/A")))
-                u_c2.metric("Age / Gender", f"{fmt_age_label(user_profile_doc.get('age_range_raw'))} / {fmt_gender_label(user_profile_doc.get('gender_raw'))}")
-                u_c3.metric("Lifetime Events", f"{int(user_profile_doc.get('u_total_events', 0)):,}")
-                u_c4.metric("Lifetime Buys", f"{int(user_profile_doc.get('u_buys', 0)):,}")
-                u_c5.metric("Active Days / Stores", f"{int(user_profile_doc.get('u_active_days', 0))}d / {int(user_profile_doc.get('u_distinct_merchants', 0))}")
+                u_c1.markdown(mini_card("Persona", str(user_profile_doc.get("segment_name", "N/A"))), unsafe_allow_html=True)
+                u_c2.markdown(mini_card("Age / Gender", f"{fmt_age_label(user_profile_doc.get('age_range_raw'))} / {fmt_gender_label(user_profile_doc.get('gender_raw'))}"), unsafe_allow_html=True)
+                u_c3.markdown(mini_card("Lifetime Events", f"{int(user_profile_doc.get('u_total_events', 0)):,}"), unsafe_allow_html=True)
+                u_c4.markdown(mini_card("Lifetime Buys", f"{int(user_profile_doc.get('u_buys', 0)):,}"), unsafe_allow_html=True)
+                u_c5.markdown(mini_card("Active Days / Stores", f"{int(user_profile_doc.get('u_active_days', 0))}d / {int(user_profile_doc.get('u_distinct_merchants', 0))}"), unsafe_allow_html=True)
 
             if lres["pairs"]:
                 base_row = pd.Series(lres["pairs"][0])

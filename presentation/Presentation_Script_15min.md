@@ -50,9 +50,9 @@
 
 **During the live demo (3 min exact):**
 - **0:00–0:30 (Pipeline & MongoDB proof):** Show `mongosh` running `countDocuments()` across all 5 collections and one `merchant_kpis` document containing embedded `monthly_traffic`.
-- **0:30–1:30 (Tab 1 — Campaign & ROI Planner):** Slide Review Capacity from `10%` → `20%` → `10%`; adjust `Voucher Cost (RM)` and `Repeat Margin (RM)` to show live break-even shifting; click CSV export.
-- **1:30–2:15 (Tab 2 & Tab 3 — Personas & Store Drill-Down):** Filter by a persona; switch to Tab 3, pick a high-volume merchant to display embedded MongoDB monthly traffic + top ranked buyers.
-- **2:15–3:00 (Tab 4 & Tab 5 — Threshold & What-If):** Drag the Decision Threshold slider to show live Precision/Recall trade-off; tweak What-If clicks/favourites sliders on a real pair.
+- **0:30–1:30 (Tab 1 — Campaign & ROI Planner):** Slide Review Capacity (`10%` → `20%` → `10%`) and `Incremental Attribution (%)` (`50%` → `100%` → `50%`) to demonstrate why only D1 breaks even under conservative assumptions; switch `Ranking Model` (`GBT` ↔ `LR`) in the sidebar to show live multi-model comparison; click CSV export.
+- **1:30–2:15 (Tab 2 & Tab 3 — Personas, Demographics & Store Drill-Down):** Filter by a persona; point out the Age/Gender breakdown charts; switch to Tab 3 to show the Eligible Stores Volume vs. Lift scatter leaderboard, pick a high-volume merchant to display embedded MongoDB `monthly_traffic[]` + export single-store CSV.
+- **2:15–3:00 (Tab 4 & Tab 5 — Threshold & Live MongoDB Lookup):** Drag the model/cohort-aware Decision Threshold slider to show live Precision/Recall/Accuracy trade-offs; open Tab 5 `Search Custom user_id / merchant_id` to demonstrate a timed live indexed query against MongoDB Atlas (`user_profiles` 212k + `scored_pairs` 52k), then tweak What-If sliders to show the anchored surrogate delta.
 
 ---
 

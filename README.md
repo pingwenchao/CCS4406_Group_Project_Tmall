@@ -38,12 +38,13 @@ Stage 2B — Spark MLlib Modeling, Evaluation & Unsupervised Segmentation
    │
    ▼
 Stage 3 — Live Interactive Executive BI Dashboard (Streamlit + Plotly + pymongo)
-   ├──► Tab 1: Campaign Capacity & Interactive ROI Break-Even Planner
-   ├──► Tab 2: K-Means Customer Personas & Playbooks
-   ├──► Tab 3: Merchant-Level Drill-Down (embedded MongoDB monthly traffic arrays)
-   ├──► Tab 4: PR/ROC Curves, Threshold Explorer, Ablation & Feature Importance
-   ├──► Tab 5: Single-Pair Live Lookup & What-If Sensitivity Simulator
-   └──► Tab 6: Pipeline Audit, Partition Compression & Privacy Governance
+   ├──► Sidebar: True Global Cohort Filter (K-Means Persona) + Live Ranking Model Switcher (GBT / LR / RF)
+   ├──► Tab 1: Campaign Capacity, Incremental Attribution ROI & Trade-Off Planner (+ model-aware CSV export)
+   ├──► Tab 2: K-Means Customer Personas, Playbooks & Demographic Repeat-Rate Breakdown (Age / Gender)
+   ├──► Tab 3: Merchant Scatter Leaderboard, Drill-Down (embedded monthly_traffic[]) & Store CSV Export
+   ├──► Tab 4: PR/ROC Curves, Model/Cohort-Aware Threshold Explorer, Ablation & Feature Importance
+   ├──► Tab 5: Live Indexed MongoDB Lookup (user_profiles 212k + scored_pairs 52k), Decile Browser & Anchored What-If
+   └──► Tab 6: Platform Monthly Funnel (54.93M events), Partition Compression, Timings & PDPA Governance
 ```
 
 ---
