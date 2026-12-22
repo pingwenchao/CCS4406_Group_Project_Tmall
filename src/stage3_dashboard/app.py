@@ -1,10 +1,12 @@
-"""Stage 3: Live Interactive Executive BI Dashboard (Streamlit + Plotly + MongoDB 7.0)."""
+"""Stage 3: Live Interactive Executive BI Dashboard (Streamlit + Plotly + MongoDB 7.0 / Atlas)."""
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -15,7 +17,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from pymongo import MongoClient
+from pymongo import DESCENDING, MongoClient
 
 from src.utils.config_loader import load_config
 
@@ -24,6 +26,42 @@ TEAL = "#0E7C7B"
 CRIMSON = "#C83E4D"
 AMBER = "#E09F3E"
 SLATE = "#4A6572"
+
+MODEL_OPTIONS = {
+    "GBTClassifier (Champion)": ("GBTClassifier", "gbt_prob"),
+    "LogisticRegression": ("LogisticRegression", "lr_prob"),
+    "RandomForestClassifier": ("RandomForestClassifier", "rf_prob"),
+}
+
+AGE_LABELS = {
+    0: "Unknown",
+    1: "<18",
+    2: "18–24",
+    3: "25–29",
+    4: "30–34",
+    5: "35–39",
+    6: "40–49",
+    7: "≥50",
+    8: "≥50",
+}
+AGE_ORDER = ["Unknown", "<18", "18–24", "25–29", "30–34", "35–39", "40–49", "≥50"]
+
+GENDER_LABELS = {
+    0: "Female",
+    1: "Male",
+    2: "Unknown",
+}
+GENDER_ORDER = ["Female", "Male", "Unknown"]
+
+MONTH_LABELS = {
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov (1–11)",
+}
 
 st.set_page_config(
     page_title="Tmall Double 11 Repeat-Buyer Analytics | CCS4406",
@@ -85,6 +123,83 @@ def resolve_mongo_settings(mongo_cfg: dict) -> tuple[str, str]:
         # No secrets.toml present in local run
         pass
     return uri, db_name
+
+
+@st.cache_resource
+def get_mongo_handle():
+    """Return a cached pooled (MongoClient, db, mongo_cfg) handle for live indexed lookups."""
+    cfg = get_config()
+    mongo_cfg = cfg["mongodb"]
+    mongo_uri, mongo_db = resolve_mongo_settings(mongo_cfg)
+    try:
+        client = MongoClient(mongo_uri, serverSelectionTimeoutMS=6000)
+        db = client[mongo_db]
+        return client, db, mongo_cfg
+    except Exception:
+        return None, None, mongo_cfg
+
+
+def live_mongo_lookup(user_id: int, merchant_id: int, scored_fallback: pd.DataFrame) -> dict:
+    """Execute timed indexed MongoDB queries against user_profiles (212k) and scored_pairs (52k)."""
+    _, db, mongo_cfg = get_mongo_handle()
+    uid = int(user_id)
+    mid = int(merchant_id)
+
+    if db is not None:
+        t0 = time.perf_counter()
+        try:
+            up_col = db[mongo_cfg["collections"]["user_profiles"]]
+            sp_col = db[mongo_cfg["collections"]["scored_pairs"]]
+            user_doc = up_col.find_one({"user_id": uid}, {"_id": 0})
+            pair_query = {"user_id": uid}
+            if mid > 0:
+                pair_query["merchant_id"] = mid
+            pair_docs = list(sp_col.find(pair_query, {"_id": 0}).sort("gbt_prob", DESCENDING).limit(10))
+            latency_ms = (time.perf_counter() - t0) * 1000.0
+            return {
+                "user_profile": user_doc,
+                "pairs": pair_docs,
+                "latency_ms": latency_ms,
+                "live_mongo": True,
+                "error": None,
+            }
+        except Exception as exc:
+            err_name = type(exc).__name__
+    else:
+        err_name = "ClientUnavailable"
+
+    # Graceful in-memory fallback when MongoDB is offline
+    t0 = time.perf_counter()
+    matched = scored_fallback[scored_fallback["user_id"] == uid]
+    if mid > 0:
+        matched = matched[matched["merchant_id"] == mid]
+    pair_docs = matched.sort_values("gbt_prob", ascending=False).head(10).to_dict(orient="records")
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+    return {
+        "user_profile": None,
+        "pairs": pair_docs,
+        "latency_ms": latency_ms,
+        "live_mongo": False,
+        "error": err_name,
+    }
+
+
+def fmt_age_label(raw_val) -> str:
+    if raw_val is None or (isinstance(raw_val, float) and math.isnan(raw_val)):
+        return "Unknown"
+    try:
+        return AGE_LABELS.get(int(raw_val), "Unknown")
+    except (TypeError, ValueError):
+        return "Unknown"
+
+
+def fmt_gender_label(raw_val) -> str:
+    if raw_val is None or (isinstance(raw_val, float) and math.isnan(raw_val)):
+        return "Unknown"
+    try:
+        return GENDER_LABELS.get(int(raw_val), "Unknown")
+    except (TypeError, ValueError):
+        return "Unknown"
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -223,7 +338,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    # Sidebar — Live connection badge & global filters
+    # Sidebar — Live connection badge & true global filters
     with st.sidebar:
         st.markdown("### System Status")
         if data["source_mode"].startswith("MongoDB"):
@@ -237,20 +352,37 @@ def main() -> None:
         st.markdown("### Global Cohort Filter")
         seg_options = ["All Buyers"] + sorted(scored_df["segment_name"].dropna().unique().tolist())
         selected_seg = st.selectbox("K-Means Buyer Persona", seg_options, index=0)
+        selected_model_label = st.selectbox("Ranking Model", list(MODEL_OPTIONS.keys()), index=0)
+        active_model, prob_col = MODEL_OPTIONS[selected_model_label]
+
+        # Ensure fallback safety if a column is missing
+        if prob_col not in scored_df.columns:
+            active_model, prob_col = "GBTClassifier", "gbt_prob"
+
+        # Apply global cohort filter & active ranking model
+        df_view = scored_df if selected_seg == "All Buyers" else scored_df[scored_df["segment_name"] == selected_seg].copy()
+        df_view = df_view.sort_values(prob_col, ascending=False).reset_index(drop=True)
+        df_view["active_decile"] = np.minimum((np.arange(len(df_view)) * 10) // max(len(df_view), 1) + 1, 10)
 
         st.divider()
         st.markdown("### Quick Stats")
-        st.caption(f"Total Test Pairs: **{len(scored_df):,}**")
-        st.caption(f"Unique Test Buyers: **{scored_df['user_id'].nunique():,}**")
-        st.caption(f"Unique Merchants: **{scored_df['merchant_id'].nunique():,}**")
+        st.caption(f"Active Model: **{active_model}**")
+        if selected_seg == "All Buyers":
+            st.caption(f"Total Test Pairs: **{len(scored_df):,}**")
+        else:
+            st.caption(f"Filtered Pairs: **{len(df_view):,}** / {len(scored_df):,}")
+        st.caption(f"Unique Buyers (View): **{df_view['user_id'].nunique():,}**")
+        st.caption(f"Unique Merchants (View): **{df_view['merchant_id'].nunique():,}**")
         st.caption(f"Last Loaded: `{datetime.now().strftime('%H:%M:%S')}`")
         if st.button("Refresh Live Data"):
             st.cache_data.clear()
             st.rerun()
 
-    # Apply global segment filter
-    df_view = scored_df if selected_seg == "All Buyers" else scored_df[scored_df["segment_name"] == selected_seg].copy()
-    df_view = df_view.sort_values("gbt_prob", ascending=False).reset_index(drop=True)
+    filter_note = (
+        f"Active filter: **{selected_seg}** ({len(df_view):,} pairs) · Model: **{active_model}**"
+        if (selected_seg != "All Buyers" or active_model != "GBTClassifier")
+        else ""
+    )
 
     tabs = st.tabs([
         "1. Campaign & ROI Planner",
@@ -263,13 +395,24 @@ def main() -> None:
 
     # ==================== TAB 1: EXECUTIVE OVERVIEW & ROI ====================
     with tabs[0]:
-        c_ctrl1, c_ctrl2, c_ctrl3 = st.columns([1.3, 1.0, 1.0])
+        if filter_note:
+            st.caption(filter_note)
+        c_ctrl1, c_ctrl2, c_ctrl3, c_ctrl4 = st.columns([1.25, 0.9, 0.9, 1.0])
         with c_ctrl1:
-            capacity_pct = st.slider("Outreach Review Capacity (% of highest-scored pairs)", 5, 50, 10, step=1)
+            capacity_pct = st.slider("Outreach Capacity (%)", 5, 50, 10, step=1)
         with c_ctrl2:
-            contact_cost = st.number_input("Cost per Outreach / Voucher (RM)", min_value=0.1, max_value=50.0, value=2.0, step=0.5)
+            contact_cost = st.number_input("Voucher Cost (RM)", min_value=0.1, max_value=50.0, value=2.0, step=0.5)
         with c_ctrl3:
-            repeat_margin = st.number_input("Avg. Margin per Repeat Order (RM)", min_value=1.0, max_value=500.0, value=35.0, step=1.0)
+            repeat_margin = st.number_input("Repeat Margin (RM)", min_value=1.0, max_value=500.0, value=35.0, step=1.0)
+        with c_ctrl4:
+            inc_attr_pct = st.slider(
+                "Incremental Attribution (%)",
+                10,
+                100,
+                50,
+                step=5,
+                help="Share of observed repeats assumed to be caused by outreach rather than organic return.",
+            )
 
         n_total = len(df_view)
         total_pos = int(df_view["label"].sum())
@@ -283,7 +426,17 @@ def main() -> None:
         rand_expected = k_sel * base_rate
 
         boot = summary.get("bootstrap_top10", {})
-        ci_note = f"95% CI: {boot['ci_95_low']:.2f}× – {boot['ci_95_high']:.2f}×" if (selected_seg == "All Buyers" and capacity_pct == 10 and boot) else f"vs. {rand_expected:,.0f} random repeats"
+        is_gbt_full_top10 = (
+            selected_seg == "All Buyers"
+            and active_model == "GBTClassifier"
+            and capacity_pct == 10
+            and bool(boot)
+        )
+        ci_note = (
+            f"95% CI: {boot['ci_95_low']:.2f}× – {boot['ci_95_high']:.2f}×"
+            if is_gbt_full_top10
+            else f"vs. {rand_expected:,.0f} random repeats"
+        )
 
         k1, k2, k3, k4 = st.columns(4)
         k1.markdown(kpi_card("Selected Repeat Rate", f"{sel_rate*100:.2f}%", f"{sel_pos:,} repeats in {k_sel:,} pairs", "accent"), unsafe_allow_html=True)
@@ -292,9 +445,8 @@ def main() -> None:
         k4.markdown(kpi_card("Repeats Captured", f"{capture_pct:.1f}%", f"{k_sel - sel_pos:,} non-repeats in list"), unsafe_allow_html=True)
 
         st.write("")
-        # Build dynamic decile table for current cohort
-        tmp = df_view[["gbt_prob", "label"]].copy()
-        tmp["decile"] = np.minimum((np.arange(len(tmp)) * 10) // max(len(tmp), 1) + 1, 10)
+        # Build dynamic decile table for current cohort & model
+        tmp = df_view[["active_decile", "label"]].rename(columns={"active_decile": "decile"})
         dec_df = (
             tmp.groupby("decile", as_index=False)
             .agg(pairs=("label", "count"), repeats=("label", "sum"))
@@ -302,62 +454,91 @@ def main() -> None:
         dec_df["rate_pct"] = dec_df["repeats"] * 100.0 / dec_df["pairs"]
         dec_df["lift_x"] = (dec_df["rate_pct"] / 100.0) / max(base_rate, 1e-12)
         dec_df["est_cost_rm"] = dec_df["pairs"] * contact_cost
-        dec_df["est_gross_margin_rm"] = dec_df["repeats"] * repeat_margin
+        dec_df["est_gross_margin_rm"] = dec_df["repeats"] * (inc_attr_pct / 100.0) * repeat_margin
         dec_df["est_net_rm"] = dec_df["est_gross_margin_rm"] - dec_df["est_cost_rm"]
         dec_df["cum_net_rm"] = dec_df["est_net_rm"].cumsum()
         dec_df["label_str"] = dec_df["decile"].apply(lambda d: f"D{d}")
 
         col_l, col_r = st.columns([1.2, 1.0])
         with col_l:
+            full_deciles = capacity_pct // 10
+            rem_pct = capacity_pct % 10
+            bar_colors = []
+            for d in dec_df["decile"]:
+                if d <= full_deciles:
+                    bar_colors.append(CRIMSON)
+                elif rem_pct > 0 and d == full_deciles + 1:
+                    bar_colors.append(AMBER)
+                else:
+                    bar_colors.append(SLATE)
+
             fig_dec = go.Figure()
-            colors = [CRIMSON if d <= max(1, capacity_pct // 10) else SLATE for d in dec_df["decile"]]
             fig_dec.add_bar(
-                x=dec_df["label_str"], y=dec_df["rate_pct"], marker_color=colors,
+                x=dec_df["label_str"],
+                y=dec_df["rate_pct"],
+                marker_color=bar_colors,
                 text=[f"{r:.1f}% ({lf:.2f}×)" for r, lf in zip(dec_df["rate_pct"], dec_df["lift_x"])],
-                textposition="outside", name="Observed Repeat Rate"
+                textposition="outside",
+                name="Observed Repeat Rate",
             )
-            fig_dec.add_hline(y=base_rate * 100.0, line_dash="dash", line_color=NAVY,
-                              annotation_text=f"Baseline {base_rate*100:.2f}%")
+            fig_dec.add_hline(
+                y=base_rate * 100.0,
+                line_dash="dash",
+                line_color=NAVY,
+                annotation_text=f"Baseline {base_rate*100:.2f}%",
+            )
             fig_dec.update_layout(
-                title="Observed Repeat Rate by GBT Score Decile",
+                title=dict(text=f"Observed Repeat Rate by {active_model} Decile", y=0.97, yanchor="top", font=dict(size=14)),
                 xaxis_title="Score Decile (D1 = Highest Propensity)",
                 yaxis_title="Repeat Rate (%)",
-                height=405, margin=dict(l=30, r=20, t=45, b=35),
-                plot_bgcolor="white", yaxis=dict(range=[0, dec_df["rate_pct"].max() * 1.25], gridcolor="#E5ECF2"),
+                height=405,
+                margin=dict(l=30, r=20, t=54, b=40),
+                plot_bgcolor="white",
+                yaxis=dict(range=[0, max(dec_df["rate_pct"].max(), 1.0) * 1.25], gridcolor="#E5ECF2"),
             )
             st.plotly_chart(fig_dec, use_container_width=True)
 
         with col_r:
             fig_roi = go.Figure()
             fig_roi.add_bar(
-                x=dec_df["label_str"], y=dec_df["est_net_rm"],
+                x=dec_df["label_str"],
+                y=dec_df["est_net_rm"],
                 marker_color=[TEAL if v >= 0 else CRIMSON for v in dec_df["est_net_rm"]],
-                name="Decile Net (RM)"
+                name="Decile Net (RM)",
             )
             fig_roi.add_trace(go.Scatter(
-                x=dec_df["label_str"], y=dec_df["cum_net_rm"],
-                mode="lines+markers", line=dict(color=NAVY, width=2.5),
-                name="Cumulative Net (RM)"
+                x=dec_df["label_str"],
+                y=dec_df["cum_net_rm"],
+                mode="lines+markers",
+                line=dict(color=NAVY, width=2.5),
+                name="Cumulative Net (RM)",
             ))
             fig_roi.add_hline(y=0, line_color="#94A3B8", line_width=1)
             fig_roi.update_layout(
                 title=dict(text="Scenario ROI & Break-Even (Planning Only)", y=0.97, yanchor="top", font=dict(size=14)),
                 xaxis_title="Score Decile",
                 yaxis_title="Estimated RM",
-                height=405, margin=dict(l=30, r=20, t=86, b=40),
-                plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"),
+                height=405,
+                margin=dict(l=30, r=20, t=86, b=40),
+                plot_bgcolor="white",
+                yaxis=dict(gridcolor="#E5ECF2"),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
             )
             st.plotly_chart(fig_roi, use_container_width=True)
 
-        breakeven_rate = (contact_cost / repeat_margin) * 100.0
+        eff_margin = repeat_margin * (inc_attr_pct / 100.0)
+        breakeven_obs_rate = (contact_cost / max(eff_margin, 1e-12)) * 100.0
+        missed_pos = total_pos - sel_pos
         st.info(
-            f"**Break-Even Threshold:** At RM {contact_cost:.2f} contact cost and RM {repeat_margin:.2f} repeat margin, "
-            f"a decile requires **≥ {breakeven_rate:.2f}%** *incremental* repeat rate to break even. "
-            f"*Caveat: Historical dataset lacks prices & randomized treatment; validate incremental lift via an A/B holdout trial before scaling spend.*"
+            f"**Break-Even & Trade-Off Check:** At RM {contact_cost:.2f} cost, RM {repeat_margin:.2f} margin, and "
+            f"**{inc_attr_pct}%** assumed incremental attribution (effective RM {eff_margin:.2f}/repeat), a decile requires "
+            f"**≥ {breakeven_obs_rate:.2f}%** observed repeat rate to break even. "
+            f"At **{capacity_pct}%** capacity: **{k_sel - sel_pos:,}** contacted pairs did not repeat; "
+            f"**{missed_pos:,}** historical repeats fall outside the top {capacity_pct}%. "
+            f"*Caveat: validate incremental lift via a randomized A/B holdout trial before scaling spend.*"
         )
 
-        # Deduplication warning + CSV download
+        # Deduplication warning + model-aware CSV download
         uniq_buyers = int(selected_df["user_id"].nunique())
         col_dl1, col_dl2 = st.columns([2.2, 1.0])
         with col_dl1:
@@ -366,11 +547,13 @@ def main() -> None:
                 f"({k_sel - uniq_buyers:,} buyers appear in >1 merchant's top list — deduplicate before platform-wide messaging)."
             )
         with col_dl2:
-            csv_bytes = selected_df[["user_id", "merchant_id", "gbt_prob", "decile", "segment_name"]].to_csv(index=False).encode("utf-8")
+            exp_df = selected_df[["user_id", "merchant_id", prob_col, "active_decile", "segment_name"]].copy()
+            exp_df = exp_df.rename(columns={prob_col: f"{active_model.lower()}_prob", "active_decile": "decile"})
+            csv_bytes = exp_df.to_csv(index=False).encode("utf-8")
             st.download_button(
                 "Export Top Target List (CSV)",
                 data=csv_bytes,
-                file_name=f"tmall_top_{capacity_pct}pct_targets.csv",
+                file_name=f"tmall_{active_model.lower()}_top_{capacity_pct}pct.csv",
                 mime="text/csv",
                 use_container_width=True,
             )
@@ -384,10 +567,12 @@ def main() -> None:
         if not sil_df.empty and not seg_df.empty:
             c1, c2 = st.columns([1.0, 1.3])
             with c1:
-                fig_sil = px.line(sil_df, x="k", y="silhouette", markers=True,
-                                  title="Validation Silhouette Score (K = 2 to 6)")
+                fig_sil = px.line(
+                    sil_df, x="k", y="silhouette", markers=True,
+                    title="Validation Silhouette Score (K = 2 to 6)",
+                )
                 fig_sil.update_traces(line=dict(color=NAVY, width=2.8), marker=dict(size=9, color=CRIMSON))
-                fig_sil.update_layout(plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"), height=360)
+                fig_sil.update_layout(plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"), height=350, title_font_size=14)
                 st.plotly_chart(fig_sil, use_container_width=True)
                 st.caption(
                     f"Statistical max Silhouette: **K={summary.get('kmeans_stat_optimal_k', 2)}**. "
@@ -396,16 +581,23 @@ def main() -> None:
 
             with c2:
                 fig_seg = px.bar(
-                    seg_df, x="segment_name", y="repeat_rate_pct",
+                    seg_df,
+                    x="segment_name",
+                    y="repeat_rate_pct",
                     color="segment_name",
                     color_discrete_sequence=[SLATE, TEAL, "#1D5B79", CRIMSON],
                     text="repeat_rate_pct",
                     title="6-Month Repeat Rate by Buyer Persona",
                 )
                 fig_seg.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
-                fig_seg.update_layout(showlegend=False, plot_bgcolor="white", height=360,
-                                      yaxis=dict(title="Repeat Rate (%)", range=[0, seg_df["repeat_rate_pct"].max() * 1.25], gridcolor="#E5ECF2"),
-                                      xaxis_title="Buyer Persona")
+                fig_seg.update_layout(
+                    showlegend=False,
+                    plot_bgcolor="white",
+                    height=350,
+                    title_font_size=14,
+                    yaxis=dict(title="Repeat Rate (%)", range=[0, seg_df["repeat_rate_pct"].max() * 1.25], gridcolor="#E5ECF2"),
+                    xaxis_title="Buyer Persona",
+                )
                 st.plotly_chart(fig_seg, use_container_width=True)
 
             st.markdown("#### Persona Behavioral Profiles & Recommended Playbooks")
@@ -419,9 +611,87 @@ def main() -> None:
             seg_display["Recommended Action"] = seg_display["segment_name"].map(playbooks).fillna("Tailor by test outcome.")
             st.dataframe(seg_display, use_container_width=True, hide_index=True)
 
+        # Demographic repeat-rate breakdown (responds to global cohort filter)
+        if "age_range_clean" in df_view.columns and "gender_clean" in df_view.columns:
+            st.write("")
+            st.markdown("#### Demographic Repeat-Rate Breakdown (`user_info_format1.csv`)")
+            if selected_seg != "All Buyers":
+                st.caption(f"Filtered to persona: **{selected_seg}** ({len(df_view):,} pairs)")
+            d1, d2 = st.columns([1.3, 1.0])
+            with d1:
+                age_tmp = df_view[["age_range_clean", "label"]].copy()
+                age_tmp["age_group"] = age_tmp["age_range_clean"].apply(fmt_age_label)
+                age_grp = (
+                    age_tmp.groupby("age_group", as_index=False)
+                    .agg(pairs=("label", "count"), repeats=("label", "sum"))
+                )
+                age_grp["repeat_rate_pct"] = age_grp["repeats"] * 100.0 / age_grp["pairs"]
+                age_grp["order"] = age_grp["age_group"].apply(lambda g: AGE_ORDER.index(g) if g in AGE_ORDER else 99)
+                age_grp = age_grp.sort_values("order")
+                fig_age = px.bar(
+                    age_grp,
+                    x="age_group",
+                    y="repeat_rate_pct",
+                    text="repeat_rate_pct",
+                    hover_data={"pairs": ":,", "repeats": ":,", "order": False},
+                    title="Repeat Rate by Age Group",
+                    color_discrete_sequence=[NAVY],
+                )
+                fig_age.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+                fig_age.update_layout(
+                    height=320,
+                    title_font_size=14,
+                    margin=dict(l=30, r=15, t=48, b=35),
+                    plot_bgcolor="white",
+                    xaxis_title="Age Group",
+                    yaxis=dict(title="Repeat Rate (%)", range=[0, max(age_grp["repeat_rate_pct"].max(), 1.0) * 1.28], gridcolor="#E5ECF2"),
+                )
+                st.plotly_chart(fig_age, use_container_width=True)
+
+            with d2:
+                gen_tmp = df_view[["gender_clean", "label"]].copy()
+                gen_tmp["gender_label"] = gen_tmp["gender_clean"].apply(fmt_gender_label)
+                gen_grp = (
+                    gen_tmp.groupby("gender_label", as_index=False)
+                    .agg(pairs=("label", "count"), repeats=("label", "sum"))
+                )
+                gen_grp["repeat_rate_pct"] = gen_grp["repeats"] * 100.0 / gen_grp["pairs"]
+                gen_grp["order"] = gen_grp["gender_label"].apply(lambda g: GENDER_ORDER.index(g) if g in GENDER_ORDER else 99)
+                gen_grp = gen_grp.sort_values("order")
+                fig_gen = px.bar(
+                    gen_grp,
+                    x="gender_label",
+                    y="repeat_rate_pct",
+                    text="repeat_rate_pct",
+                    hover_data={"pairs": ":,", "repeats": ":,", "order": False},
+                    title="Repeat Rate by Gender",
+                    color="gender_label",
+                    color_discrete_map={"Female": CRIMSON, "Male": TEAL, "Unknown": SLATE},
+                )
+                fig_gen.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
+                fig_gen.update_layout(
+                    showlegend=False,
+                    height=320,
+                    title_font_size=14,
+                    margin=dict(l=30, r=15, t=48, b=35),
+                    plot_bgcolor="white",
+                    xaxis_title="Gender",
+                    yaxis=dict(title="Repeat Rate (%)", range=[0, max(gen_grp["repeat_rate_pct"].max(), 1.0) * 1.28], gridcolor="#E5ECF2"),
+                )
+                st.plotly_chart(fig_gen, use_container_width=True)
+
+            abl = summary.get("demographic_ablation", {})
+            if abl:
+                st.caption(
+                    f"Demographics show modest variation across buckets — consistent with Tab 4's formal ablation "
+                    f"(Test AP Δ = **{abl['test_ap_delta']:+.5f}**, Test AUC Δ = **{abl['test_auc_delta']:+.5f}**)."
+                )
+
     # ==================== TAB 3: MERCHANT DRILL-DOWN ====================
     with tabs[2]:
         st.subheader("Merchant-Level Performance & Within-Store Quota Lift")
+        if filter_note:
+            st.caption(filter_note)
         ws = summary.get("within_store_summary", {})
         if ws:
             w1, w2, w3, w4 = st.columns(4)
@@ -432,15 +702,60 @@ def main() -> None:
 
         st.write("")
         if not merchants_df.empty:
-            elig_col = merchants_df["eligible_50plus"].fillna(False).astype(bool) if "eligible_50plus" in merchants_df.columns else pd.Series([True] * len(merchants_df), index=merchants_df.index)
+            elig_col = (
+                merchants_df["eligible_50plus"].fillna(False).astype(bool)
+                if "eligible_50plus" in merchants_df.columns
+                else pd.Series([True] * len(merchants_df), index=merchants_df.index)
+            )
             merchants_df["test_pairs"] = merchants_df["test_pairs"].fillna(0).astype(int) if "test_pairs" in merchants_df.columns else 0
-            elig_merchants = merchants_df[elig_col].copy()
-            elig_merchants = elig_merchants.sort_values("test_pairs", ascending=False)
+            elig_merchants = merchants_df[elig_col].copy().sort_values("test_pairs", ascending=False)
+
+            # Portfolio scatter overview + Top-10 lift leaderboard
+            if not elig_merchants.empty and "within_store_lift_x" in elig_merchants.columns:
+                sc_df = elig_merchants.copy()
+                if "outreach_tier" not in sc_df.columns:
+                    sc_df["outreach_tier"] = "Eligible"
+                ov1, ov2 = st.columns([1.35, 1.0])
+                with ov1:
+                    fig_ms = px.scatter(
+                        sc_df,
+                        x="test_pairs",
+                        y="within_store_lift_x",
+                        color="outreach_tier",
+                        hover_data=["merchant_id", "baseline_rate_pct", "top10_rate_pct", "test_pairs"],
+                        log_x=True,
+                        color_discrete_map={
+                            "Tier 1 (High Lift)": TEAL,
+                            "Tier 2 (Moderate Lift)": AMBER,
+                            "Tier 3 (Low Volume / Monitor)": SLATE,
+                        },
+                        title="Eligible Stores: Volume vs. Within-Store Lift",
+                    )
+                    fig_ms.add_hline(y=1.0, line_dash="dash", line_color=NAVY, annotation_text="Random (1.0×)")
+                    fig_ms.update_layout(
+                        height=330,
+                        title=dict(text="Eligible Stores: Volume vs. Within-Store Lift", y=0.97, yanchor="top", font=dict(size=14)),
+                        margin=dict(l=30, r=15, t=76, b=35),
+                        plot_bgcolor="white",
+                        xaxis_title="Test Pairs (Log Scale)",
+                        yaxis_title="Within-Store Lift (×)",
+                        yaxis=dict(gridcolor="#E5ECF2"),
+                        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text=""),
+                    )
+                    st.plotly_chart(fig_ms, use_container_width=True)
+
+                with ov2:
+                    st.markdown("#### Top 10 Eligible Stores by Lift")
+                    lb_cols = ["merchant_id", "test_pairs", "baseline_rate_pct", "top10_rate_pct", "within_store_lift_x"]
+                    lb_df = sc_df.sort_values("within_store_lift_x", ascending=False)[[c for c in lb_cols if c in sc_df.columns]].head(10)
+                    st.dataframe(lb_df, use_container_width=True, hide_index=True, height=280)
+
+            st.divider()
             only_elig = st.checkbox("Show only eligible merchants (≥50 test pairs)", value=True)
             pool = elig_merchants if only_elig else merchants_df.sort_values("test_pairs", ascending=False)
             mid_list = pool["merchant_id"].astype(int).tolist()
 
-            selected_mid = st.selectbox("Select Merchant ID", mid_list[:500], index=0)
+            selected_mid = st.selectbox(f"Select Merchant ID ({len(mid_list):,} available)", mid_list, index=0)
             mrow = pool[pool["merchant_id"] == selected_mid].iloc[0]
 
             mc1, mc2 = st.columns([1.15, 1.0])
@@ -461,20 +776,46 @@ def main() -> None:
                 mt = mrow.get("monthly_traffic", None)
                 if isinstance(mt, list) and len(mt) > 0:
                     mt_df = pd.DataFrame(mt).sort_values("month")
-                    fig_mt = px.bar(mt_df, x="month", y=["clicks", "favs", "buys"],
-                                    barmode="stack", title=f"Merchant {selected_mid} Monthly Traffic (MongoDB)")
-                    fig_mt.update_layout(height=300, title_font_size=14, margin=dict(l=30, r=15, t=48, b=35),
-                                         plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"))
+                    fig_mt = px.bar(
+                        mt_df, x="month", y=["clicks", "favs", "buys"],
+                        barmode="stack", title=f"Merchant {selected_mid} Monthly Traffic (MongoDB)",
+                    )
+                    fig_mt.update_layout(
+                        height=300,
+                        title_font_size=14,
+                        margin=dict(l=30, r=15, t=48, b=35),
+                        plot_bgcolor="white",
+                        yaxis=dict(gridcolor="#E5ECF2"),
+                    )
                     st.plotly_chart(fig_mt, use_container_width=True)
                 else:
                     st.caption("Monthly traffic array available when connected to live MongoDB `merchant_kpis`.")
 
-            st.markdown(f"#### Top Ranked New Buyers for Merchant `{selected_mid}`")
-            store_buyers = scored_df[scored_df["merchant_id"] == selected_mid].sort_values("gbt_prob", ascending=False).head(25)
-            st.dataframe(
-                store_buyers[["user_id", "gbt_prob", "decile", "segment_name", "um_total_events", "um_clicks", "um_favs", "um_buys", "label"]],
-                use_container_width=True, hide_index=True,
-            )
+            store_buyers_all = df_view[df_view["merchant_id"] == selected_mid].sort_values(prob_col, ascending=False)
+            sb_hdr1, sb_hdr2 = st.columns([2.2, 1.0])
+            with sb_hdr1:
+                st.markdown(f"#### Top Ranked New Buyers for Merchant `{selected_mid}` ({len(store_buyers_all):,} pairs in view)")
+            with sb_hdr2:
+                if not store_buyers_all.empty:
+                    m_exp = store_buyers_all[["user_id", "merchant_id", prob_col, "active_decile", "segment_name", "label"]].copy()
+                    m_exp = m_exp.rename(columns={prob_col: f"{active_model.lower()}_prob", "active_decile": "decile"})
+                    st.download_button(
+                        f"Export Merchant {selected_mid} Targets (CSV)",
+                        data=m_exp.to_csv(index=False).encode("utf-8"),
+                        file_name=f"merchant_{selected_mid}_{active_model.lower()}_targets.csv",
+                        mime="text/csv",
+                        use_container_width=True,
+                    )
+
+            if store_buyers_all.empty:
+                st.info(f"No test pairs for Merchant `{selected_mid}` in persona `{selected_seg}`. Switch Global Cohort Filter to `All Buyers` to inspect all buyers.")
+            else:
+                cols_show = ["user_id", prob_col, "active_decile", "segment_name", "um_total_events", "um_clicks", "um_favs", "um_buys", "label"]
+                st.dataframe(
+                    store_buyers_all[cols_show].head(25),
+                    use_container_width=True,
+                    hide_index=True,
+                )
 
     # ==================== TAB 4: MODEL PERFORMANCE ====================
     with tabs[3]:
@@ -500,23 +841,46 @@ def main() -> None:
                 for mname, d in curves.items():
                     fig_pr.add_trace(go.Scatter(x=d["pr"]["recall"], y=d["pr"]["precision"], name=mname, line=dict(color=pal.get(mname, NAVY), width=2.3)))
                 fig_pr.add_hline(y=float(scored_df["label"].mean()), line_dash="dash", line_color="#94A3B8")
-                fig_pr.update_layout(title="Precision–Recall Curve", xaxis_title="Recall", yaxis_title="Precision",
-                                     height=360, plot_bgcolor="white", yaxis=dict(range=[0, 0.55], gridcolor="#E5ECF2"))
+                fig_pr.update_layout(
+                    title="Precision–Recall Curve",
+                    xaxis_title="Recall",
+                    yaxis_title="Precision",
+                    height=360,
+                    plot_bgcolor="white",
+                    yaxis=dict(range=[0, 0.55], gridcolor="#E5ECF2"),
+                )
                 st.plotly_chart(fig_pr, use_container_width=True)
             with cc2:
                 fig_roc = go.Figure()
                 for mname, d in curves.items():
                     fig_roc.add_trace(go.Scatter(x=d["roc"]["fpr"], y=d["roc"]["tpr"], name=mname, line=dict(color=pal.get(mname, NAVY), width=2.3)))
                 fig_roc.add_trace(go.Scatter(x=[0, 1], y=[0, 1], name="Random", line=dict(dash="dash", color="#94A3B8")))
-                fig_roc.update_layout(title="ROC Curve", xaxis_title="False Positive Rate", yaxis_title="True Positive Rate",
-                                      height=360, plot_bgcolor="white", yaxis=dict(gridcolor="#E5ECF2"))
+                fig_roc.update_layout(
+                    title="ROC Curve",
+                    xaxis_title="False Positive Rate",
+                    yaxis_title="True Positive Rate",
+                    height=360,
+                    plot_bgcolor="white",
+                    yaxis=dict(gridcolor="#E5ECF2"),
+                )
                 st.plotly_chart(fig_roc, use_container_width=True)
 
-        st.markdown("#### Interactive Decision Threshold Explorer (Champion Spark MLlib GBT)")
-        champ = [m for m in summary["models"] if m["model"] == "GBTClassifier"][0]
-        thr = st.slider("Probability Classification Threshold", 0.02, 0.40, float(champ["threshold"]), step=0.005)
-        preds = (scored_df["gbt_prob"] >= thr).astype(int)
-        y = scored_df["label"].astype(int)
+        st.markdown(f"#### Interactive Decision Threshold Explorer ({active_model} · {selected_seg})")
+        if filter_note:
+            st.caption(filter_note)
+        matched_models = [m for m in summary["models"] if m["model"] == active_model]
+        model_info = matched_models[0] if matched_models else summary["models"][0]
+        default_thr = float(model_info.get("threshold", 0.09))
+        thr = st.slider(
+            f"Probability Classification Threshold ({active_model})",
+            0.02,
+            0.40,
+            min(max(default_thr, 0.02), 0.40),
+            step=0.005,
+            key=f"thr_{active_model}",
+        )
+        preds = (df_view[prob_col] >= thr).astype(int)
+        y = df_view["label"].astype(int)
         tp = int(((preds == 1) & (y == 1)).sum())
         fp = int(((preds == 1) & (y == 0)).sum())
         fn = int(((preds == 0) & (y == 1)).sum())
@@ -524,18 +888,25 @@ def main() -> None:
         prec = tp / max(tp + fp, 1)
         rec = tp / max(tp + fn, 1)
         f1 = 2 * prec * rec / max(prec + rec, 1e-12)
-        t1, t2, t3, t4 = st.columns(4)
+        acc = (tp + tn) / max(len(y), 1)
+        maj_acc = max(float(y.mean()), 1.0 - float(y.mean()))
+        t1, t2, t3, t4, t5 = st.columns(5)
         t1.metric("Flagged Pairs", f"{tp + fp:,}")
         t2.metric("Precision", f"{prec*100:.2f}%")
         t3.metric("Recall", f"{rec*100:.2f}%")
         t4.metric("F1 Score", f"{f1:.4f}")
-        st.caption(f"Confusion Matrix -> TP: **{tp:,}** | FP: **{fp:,}** | FN: **{fn:,}** | TN: **{tn:,}**")
+        t5.metric("Accuracy", f"{acc*100:.2f}%", f"vs {maj_acc*100:.2f}% majority")
+        st.caption(f"Confusion Matrix ({len(y):,} pairs) -> TP: **{tp:,}** | FP: **{fp:,}** | FN: **{fn:,}** | TN: **{tn:,}**")
 
         imp_df: pd.DataFrame = data["imp_df"]
         if not imp_df.empty:
             fig_imp = px.bar(
-                imp_df.head(15).iloc[::-1], x="importance", y="feature", color="category",
-                orientation="h", title="Top 15 Spark MLlib GBT Feature Importances",
+                imp_df.head(15).iloc[::-1],
+                x="importance",
+                y="feature",
+                color="category",
+                orientation="h",
+                title="Top 15 Spark MLlib GBT Feature Importances",
                 color_discrete_map={"Buyer": NAVY, "Merchant": TEAL, "Buyer-Merchant Pair": CRIMSON, "Affinity Ratio": AMBER, "Demographic": "#6D597A"},
             )
             fig_imp.update_layout(height=440, plot_bgcolor="white", xaxis=dict(gridcolor="#E5ECF2"))
@@ -545,40 +916,93 @@ def main() -> None:
     with tabs[4]:
         st.subheader("Single Buyer–Merchant Lookup & Interactive What-If Simulator")
         st.caption(
-            "Stored scores come directly from **Spark MLlib GBTClassifier** in MongoDB. "
-            "The What-If sensitivity delta uses a lightweight calibrated logistic surrogate for instant sub-10ms browser interaction."
+            "Stored scores come directly from **Spark MLlib** in MongoDB (`scored_pairs`). "
+            "Custom searches execute live indexed queries against **both** `user_profiles` (212,062 buyers) and `scored_pairs` (52,063 test pairs)."
         )
-        lookup_mode = st.radio("Lookup Mode", ["Select from Top-200 Ranked Pairs", "Search Custom user_id / merchant_id"], horizontal=True)
-        if lookup_mode == "Select from Top-200 Ranked Pairs":
-            sample_pairs = scored_df.head(200)[["user_id", "merchant_id", "gbt_prob"]].copy()
-            sample_pairs["label_txt"] = sample_pairs.apply(
-                lambda r: f"Buyer {int(r.user_id)} × Store {int(r.merchant_id)} (GBT: {r.gbt_prob*100:.1f}%)", axis=1
-            )
-            chosen_idx = st.selectbox("Pick a sample high-ranked pair", range(len(sample_pairs)),
-                                      format_func=lambda i: sample_pairs.iloc[i]["label_txt"])
-            base_row = scored_df.iloc[chosen_idx]
+        if filter_note:
+            st.caption(filter_note)
+
+        lookup_mode = st.radio("Lookup Mode", ["Browse by Score Decile", "Search Custom user_id / merchant_id"], horizontal=True)
+        user_profile_doc = None
+        if lookup_mode == "Browse by Score Decile":
+            bd1, bd2 = st.columns([1.0, 2.2])
+            with bd1:
+                dec_labels = {
+                    1: "D1 (Highest)", 2: "D2", 3: "D3", 4: "D4", 5: "D5 (Median)",
+                    6: "D6", 7: "D7", 8: "D8", 9: "D9", 10: "D10 (Lowest)",
+                }
+                chosen_dec = st.selectbox("Score Decile", list(range(1, 11)), index=0, format_func=lambda d: dec_labels[d])
+            dec_pool = df_view[df_view["active_decile"] == chosen_dec].head(50).reset_index(drop=True)
+            if dec_pool.empty:
+                dec_pool = df_view.head(50).reset_index(drop=True)
+            with bd2:
+                pair_labels = [
+                    f"Buyer {int(r.user_id)} × Store {int(r.merchant_id)} ({active_model}: {getattr(r, prob_col)*100:.1f}%)"
+                    for r in dec_pool.itertuples(index=False)
+                ]
+                chosen_idx = st.selectbox("Pick a representative pair", range(len(dec_pool)), format_func=lambda i: pair_labels[i])
+            base_row = dec_pool.iloc[chosen_idx]
         else:
             cs1, cs2 = st.columns(2)
             with cs1:
-                q_uid = st.number_input("Buyer user_id (e.g., 36306)", min_value=1, value=int(scored_df.iloc[0]["user_id"]), step=1)
+                q_uid = st.number_input("Buyer user_id (any of 212,062 labeled buyers)", min_value=1, value=int(df_view.iloc[0]["user_id"]), step=1)
             with cs2:
-                q_mid = st.number_input("Merchant merchant_id (0 = any store)", min_value=0, value=int(scored_df.iloc[0]["merchant_id"]), step=1)
-            matched = scored_df[scored_df["user_id"] == int(q_uid)]
-            if int(q_mid) > 0:
-                matched = matched[matched["merchant_id"] == int(q_mid)]
-            if matched.empty:
-                st.warning(f"No held-out test pair found for user_id={int(q_uid)}" + (f", merchant_id={int(q_mid)}" if int(q_mid) > 0 else "") + ". Showing top-ranked pair instead.")
-                base_row = scored_df.iloc[0]
-            else:
-                base_row = matched.iloc[0]
-                st.success(f"Matched live record: Buyer `{int(base_row['user_id'])}` × Merchant `{int(base_row['merchant_id'])}`")
+                q_mid = st.number_input("Merchant merchant_id (0 = any store)", min_value=0, value=int(df_view.iloc[0]["merchant_id"]), step=1)
 
+            lres = live_mongo_lookup(int(q_uid), int(q_mid), scored_df)
+            if lres["live_mongo"]:
+                st.success(f"● Live MongoDB Indexed Query completed in **{lres['latency_ms']:.1f} ms**")
+            else:
+                st.warning(f"MongoDB live query unavailable ({lres['error']}); searched in-memory Parquet fallback in {lres['latency_ms']:.1f} ms.")
+
+            user_profile_doc = lres["user_profile"]
+            if user_profile_doc:
+                st.markdown(f"#### MongoDB `user_profiles` Document — Buyer `{int(q_uid)}` (All 212,062 Buyers)")
+                u_c1, u_c2, u_c3, u_c4, u_c5 = st.columns(5)
+                u_c1.metric("Persona", str(user_profile_doc.get("segment_name", "N/A")))
+                u_c2.metric("Age / Gender", f"{fmt_age_label(user_profile_doc.get('age_range_raw'))} / {fmt_gender_label(user_profile_doc.get('gender_raw'))}")
+                u_c3.metric("Lifetime Events", f"{int(user_profile_doc.get('u_total_events', 0)):,}")
+                u_c4.metric("Lifetime Buys", f"{int(user_profile_doc.get('u_buys', 0)):,}")
+                u_c5.metric("Active Days / Stores", f"{int(user_profile_doc.get('u_active_days', 0))}d / {int(user_profile_doc.get('u_distinct_merchants', 0))}")
+
+            if lres["pairs"]:
+                base_row = pd.Series(lres["pairs"][0])
+                st.caption(
+                    f"Matched held-out test pair in `scored_pairs`: Buyer `{int(base_row['user_id'])}` × Merchant `{int(base_row['merchant_id'])}` "
+                    f"({len(lres['pairs'])} pair(s) returned)."
+                )
+            else:
+                if user_profile_doc:
+                    st.info(
+                        f"Buyer `{int(q_uid)}` exists in MongoDB `user_profiles` (assigned to the **train/validation split** under our "
+                        f"buyer-disjoint 60/20/20 design). Showing top held-out test pair below for the What-If simulator."
+                    )
+                else:
+                    st.warning(
+                        f"No record found for user_id={int(q_uid)}"
+                        + (f", merchant_id={int(q_mid)}" if int(q_mid) > 0 else "")
+                        + ". Showing top-ranked test pair below instead."
+                    )
+                base_row = df_view.iloc[0]
+
+        st.write("")
         col_a, col_b = st.columns([1.0, 1.2])
         with col_a:
             st.markdown("#### Stored Spark MLlib Profile")
-            st.metric("Spark MLlib GBT Score", f"{base_row['gbt_prob']*100:.2f}%", f"Decile D{int(base_row['decile'])} · {base_row['segment_name']}")
+            stored_active_prob = float(base_row[prob_col])
+            dec_display = int(base_row["active_decile"]) if "active_decile" in base_row.index else int(base_row["decile"])
+            st.metric(
+                f"Spark MLlib {active_model} Score",
+                f"{stored_active_prob*100:.2f}%",
+                f"Decile D{dec_display} · {base_row['segment_name']}",
+            )
+            st.write(f"**Pair:** Buyer `{int(base_row['user_id'])}` × Merchant `{int(base_row['merchant_id'])}`")
             st.write(f"**Historical 6-Month Outcome:** `{'REPEAT (1)' if int(base_row['label']) == 1 else 'NO REPEAT (0)'}`")
-            st.write(f"**LR Score:** `{base_row['lr_prob']*100:.2f}%` | **RF Score:** `{base_row['rf_prob']*100:.2f}%`")
+            st.write(
+                f"**GBT:** `{float(base_row['gbt_prob'])*100:.2f}%` | "
+                f"**LR:** `{float(base_row['lr_prob'])*100:.2f}%` | "
+                f"**RF:** `{float(base_row['rf_prob'])*100:.2f}%`"
+            )
             st.json({
                 "um_clicks": int(base_row["um_clicks"]),
                 "um_carts": int(base_row["um_carts"]),
@@ -615,9 +1039,20 @@ def main() -> None:
 
                 p_b = score_surr(rd_base)
                 p_m = score_surr(rd_mod)
-                delta_pp = (p_m - p_b) * 100.0
-                st.metric("Simulated Propensity (Surrogate)", f"{p_m*100:.2f}%", f"{delta_pp:+.2f} pp vs baseline ({p_b*100:.2f}%)")
-                st.caption("Sensitivity illustrates directional correlation, **not** causal marketing impact.")
+                delta = p_m - p_b
+                delta_pp = delta * 100.0
+                anchored_prob = float(np.clip(stored_active_prob + delta, 0.0, 1.0))
+
+                st.metric(
+                    f"Simulated {active_model} Score (Anchored)",
+                    f"{anchored_prob*100:.2f}%",
+                    f"{delta_pp:+.2f} pp surrogate Δ",
+                )
+                st.caption(
+                    f"Calibrated logistic surrogate moved from **{p_b*100:.2f}%** → **{p_m*100:.2f}%** ({delta_pp:+.2f} pp); "
+                    f"delta anchored onto stored Spark MLlib **{active_model}** score ({stored_active_prob*100:.2f}%). "
+                    f"Sensitivity illustrates directional correlation, **not** causal marketing impact."
+                )
 
     # ==================== TAB 6: PIPELINE & GOVERNANCE ====================
     with tabs[5]:
@@ -632,6 +1067,33 @@ def main() -> None:
             p3.markdown(kpi_card("Retained Silver Rows", f"{dq['user_log_audit']['retained_row_count']:,}", f"{dq['user_log_audit']['late_events_post_1111_excluded']} late events excluded"), unsafe_allow_html=True)
             p4.markdown(kpi_card("Gold Feature Matrix", f"{dq['gold_features']['row_count']:,} × {dq['gold_features']['feature_count']}", "0 nulls / NaNs verified", "accent"), unsafe_allow_html=True)
 
+        # Platform-wide monthly behavioral funnel (from monthly_funnel.csv)
+        funnel_df: pd.DataFrame = data["funnel_df"]
+        if not funnel_df.empty:
+            st.write("")
+            fn = funnel_df.copy().sort_values("month")
+            fn["month_label"] = fn["month"].map(MONTH_LABELS).fillna(fn["month"].astype(str))
+            fig_fun = px.bar(
+                fn,
+                x="month_label",
+                y=["clicks", "favs", "buys", "carts"],
+                barmode="stack",
+                color_discrete_map={"clicks": SLATE, "favs": AMBER, "buys": CRIMSON, "carts": TEAL},
+                title="Platform-Wide Monthly Behavioral Funnel (54.93M Retained Events)",
+            )
+            fig_fun.update_layout(
+                height=340,
+                title=dict(text="Platform-Wide Monthly Behavioral Funnel (54.93M Retained Events)", y=0.97, yanchor="top", font=dict(size=14)),
+                margin=dict(l=30, r=20, t=76, b=35),
+                plot_bgcolor="white",
+                xaxis_title="Month (2015)",
+                yaxis_title="Events",
+                yaxis=dict(gridcolor="#E5ECF2"),
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text=""),
+            )
+            st.plotly_chart(fig_fun, use_container_width=True)
+
+        if s1:
             st.write("")
             col_p1, col_p2 = st.columns(2)
             with col_p1:
