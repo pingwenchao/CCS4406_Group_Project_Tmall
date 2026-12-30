@@ -53,31 +53,31 @@ FIG_CAPTIONS = {
     "f4": "Figure 4. Champion GBTClassifier confusion matrix at the validation-tuned F1 threshold (Panel A) and repeat rates with Lift multipliers across score deciles (Panel B).",
     "f5": "Figure 5. Normalized feature importances from the champion Spark MLlib GBTClassifier grouped by behavioral feature family.",
     "f6": "Figure 6. Validation Silhouette scores across K = 2 to 6 (Panel A) and four CRM buyer personas derived from Spark MLlib K-Means (Panel B).",
-    "f7": "Figure 7. Tab 1 of the Streamlit dashboard connected to MongoDB showing campaign capacity controls, Lift KPIs, decile chart, and ROI break-even analysis.",
-    "f8": "Figure 8. Dashboard views for Tab 2 (K-Means buyer personas and playbooks) and Tab 3 (merchant drill-down using embedded monthly_traffic arrays).",
-    "f9": "Figure 9. Dashboard views for Tab 4 (multi-model curves and threshold explorer), Tab 5 (pair lookup and What-If simulator), and Tab 6 (pipeline audit and governance).",
+    "f7": "Figure 7. Tab 1 of the live Streamlit Cloud dashboard connected to MongoDB Atlas (Cloud Live) showing global persona/model filters, incremental attribution ROI controls, Lift KPIs, and decile charts.",
+    "f8": "Figure 8. Live cloud dashboard views for Tab 2 (K-Means buyer personas and demographic repeat-rate breakdown) and Tab 3 (merchant Volume-versus-Lift scatter leaderboard and embedded monthly_traffic drill-down).",
+    "f9": "Figure 9. Live cloud dashboard views for Tab 4 (multi-model curves and threshold explorer), Tab 5 (live timed MongoDB Atlas lookup and What-If simulator), and Tab 6 (visual data lineage explorer and live MongoDB inspector).",
     "f10": "Figure 10. Terminal verification output capturing PySpark 3.5.4 pipeline logs and live MongoDB 7.0 collection and index checks.",
 }
 
-# Verified PDF page map (100% synced with exported 17-page PDF)
+# Verified PDF page map (100% synced with exported 18-page PDF)
 PAGE_MAP = {
     "exec": "3",
     "s1": "3",
     "s2": "4",
     "s3": "7",
-    "s4": "8",
-    "s5": "12",
-    "s6": "16",
-    "refs": "17",
+    "s4": "9",
+    "s5": "13",
+    "s6": "17",
+    "refs": "18",
     "f1": "4",
-    "f2": "7",
-    "f3": "10",
-    "f4": "10",
-    "f5": "11",
-    "f6": "11",
-    "f7": "13",
-    "f8": "13",
-    "f9": "14",
+    "f2": "8",
+    "f3": "11",
+    "f4": "11",
+    "f5": "12",
+    "f6": "12",
+    "f7": "14",
+    "f8": "14",
+    "f9": "15",
     "f10": "15",
 }
 
@@ -683,9 +683,10 @@ def main() -> None:
     add_h1(doc, SEC_TITLES["s1"])
     add_para(
         doc,
-        "The pipeline integrates three complementary technology tiers: distributed columnar storage paired with an indexed NoSQL document database, "
-        "distributed in-memory ETL and machine learning processing, and a live interactive BI visualization layer. "
-        "This design removes spreadsheet row limits, single-node memory bottlenecks, and static file handoffs."
+        "Following standard multi-tier big data architecture principles (Balusamy et al., 2021), the pipeline integrates three "
+        "complementary technology tiers: distributed columnar storage paired with an indexed NoSQL document database, "
+        "distributed in-memory ETL and machine learning processing via Apache Spark (Zaharia et al., 2016), and a live "
+        "interactive BI visualization layer. This design removes spreadsheet row limits, single-node memory bottlenecks, and static file handoffs."
     )
     add_figure(
         doc,
@@ -715,7 +716,7 @@ def main() -> None:
     add_para(
         doc,
         f"The dataset comes from Alibaba Tianchi's IJCAI-15 Repeat Buyers Prediction competition (Alibaba Tianchi, 2015; IJCAI, 2015) "
-        f"and was downloaded from the public Kaggle mirror ({dl['kaggle_slug']}). A SHA-256 checksum verifies byte-for-byte "
+        f"and was downloaded from the public Kaggle mirror ({dl['kaggle_slug']}; Siddikaatiya, 2023). A SHA-256 checksum verifies byte-for-byte "
         f"reproducibility across team machines and cloud runs."
     )
     add_table(
@@ -786,6 +787,11 @@ def main() -> None:
     )
 
     add_h2(doc, "2.4 MongoDB 7.0 / Atlas NoSQL Schema and Indexes")
+    add_para(
+        doc,
+        "To serve low-latency operational queries without scanning raw Parquet partitions, document schemas embed bounded "
+        "monthly traffic arrays and define targeted compound indexes aligned with dashboard filter paths (Chodorow & Bradshaw, 2019)."
+    )
     add_table(
         doc,
         ["Collection", "Documents", "Primary Indexes", "Schema Pattern and Access Purpose"],
@@ -844,6 +850,11 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
     # ==================== SECTION 3: STAGE 2A ====================
     add_h1(doc, SEC_TITLES["s3"])
     add_h2(doc, "3.1 Column-Level Data Quality Audit")
+    add_para(
+        doc,
+        "Before engineering predictive features, automated PySpark validation checks audit row counts, nulls, temporal leakage, "
+        "and duplicates across every input table, following structured big data preprocessing practice (Sasikala & Devi, 2023)."
+    )
     ua = dq["user_log_audit"]
     ia = dq["user_info_audit"]
     ta = dq["train_labels_audit"]
@@ -873,6 +884,11 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
     )
 
     add_h2(doc, "3.2 Multi-Table Feature Engineering Dictionary (36 Features)")
+    add_para(
+        doc,
+        "Features are aggregated in PySpark SQL using left semi-joins and broadcast joins to keep large-scale ETL memory-efficient "
+        "and reproducible across distributed partitions (Matter, 2023)."
+    )
     add_table(
         doc,
         ["Feature Group", "Count", "Features Engineered", "Analytical Rationale"],
@@ -886,7 +902,7 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
         col_widths=[1.22, 0.45, 2.75, 1.85],
         caption="Table 8. Gold feature matrix dictionary (260,864 pairs x 36 features, 0 nulls verified).",
         font_size=8.0,
-        page_break_before=True,
+        page_break_before=False,
     )
 
     add_code_block(
@@ -909,7 +925,7 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
     )
 
     # ==================== SECTION 4: STAGE 2B ====================
-    add_h1(doc, SEC_TITLES["s4"])
+    add_h1(doc, SEC_TITLES["s4"], page_break=False)
     add_h2(doc, "4.1 Buyer-Disjoint Validation Protocol")
     add_para(
         doc,
@@ -951,7 +967,8 @@ df_log.repartition("month").write.mode("overwrite").partitionBy("month").parquet
         "(Test AP 0.1050, AUC 0.6248) because log1p() scaling and the binary um_has_prior_touch indicator let a linear boundary "
         "separate sparse, monotonic behavioral ratios under 6% imbalance, whereas depth-limited forest leaves smooth out small "
         "high-propensity pockets. Gradient-boosted trees (GBTClassifier, Test AP 0.1159, AUC 0.6521) sequentially correct "
-        "misranked positives and achieve the strongest AP, AUC, F1, and Brier score."
+        "misranked positives and achieve the strongest AP, AUC, F1, and Brier score, matching established findings on large-scale "
+        "behavioral analytics ensembles (Shi, 2022)."
     )
     add_para(
         doc,
@@ -1079,6 +1096,11 @@ merchants_df  = pd.DataFrame(list(db["merchant_kpis"].find({}, {"_id": 0})))  # 
             add_figure(doc, fpath, FIG_CAPTIONS[key], width_in=w_in)
 
     add_h2(doc, "5.1 Business Recommendations and Differentiated Playbooks")
+    add_para(
+        doc,
+        "Translating predictive scores and unsupervised personas into targeted campaign rules bridges technical modeling with "
+        "measurable business value (Sedkaoui et al., 2021). Table 13 summarizes differentiated actions and guardrails for each cohort."
+    )
     add_table(
         doc,
         ["Strategic Lever", "Target Segment / Decile", "Recommended Marketing Action", "Governance / Guardrail"],

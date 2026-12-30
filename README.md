@@ -88,8 +88,9 @@ CCS4406_Group_Project_Tmall/
 │   ├── CCS4406_Group_Project_Report.docx
 │   └── CCS4406_Group_Project_Report.pdf
 ├── presentation/
-│   ├── build_slides.py                  # Auto-generates 12-slide 16:9 PPTX w/ speaker notes
+│   ├── build_slides.py                  # Auto-generates clean UPM 12-slide 16:9 PPTX w/ speaker notes
 │   ├── CCS4406_Group_Project_Presentation.pptx
+│   ├── CCS4406_Group_Project_Presentation.pdf
 │   └── Presentation_Script_15min.md     # 15-min presentation outline, demo runbook & Q&A
 ├── docker-compose.yml                   # Optional Docker MongoDB 7 + Mongo Express setup
 ├── requirements.txt                     # Lightweight Streamlit Cloud dashboard deps (Python 3.12–3.14)

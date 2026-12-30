@@ -30,7 +30,7 @@
 5. **Stage 1: Storage, Partitioning & NoSQL Schema** — Show `month=5..11` Snappy Parquet compression ratio and 5 indexed MongoDB collections (`scored_pairs`, `merchant_kpis`, `user_profiles`, `model_metrics`, `pipeline_runs`).
 6. **Stage 2A: Data Cleansing & Monthly Funnel** — Embed `fig2_monthly_traffic_funnel.png`. Explain 46 post-Nov-11 leakage clicks excluded, 91,015 missing `brand_id` kept with known-brand counts, `user_info` demographics cleaned rather than dropped.
 7. **Stage 2A: 36-Feature Engineering** — Buyer (9), Merchant (6), Pair (14 incl. `um_has_prior_touch` fix), Affinity Ratios (4), Demographics (3).
-8. **Stage 2B: Spark MLlib Supervised Models** — Embed `fig3_pr_roc_curves.png`. Explain why PR-AUC (AP) matters over Accuracy (majority baseline ~93.95%). Show LR vs RF vs GBT & Demographic Ablation delta.
+8. **Stage 2B: Spark MLlib Supervised Models** — Embed `fig3_pr_roc_curves.png`. Explain why PR-AUC (AP) matters over Accuracy (majority baseline 94.07%). Show LR vs RF vs GBT & Demographic Ablation delta.
 9. **Operational Lift & Error Analysis** — Embed `fig4_confusion_and_lift_deciles.png`. Global Top-10% lift with 1,000× buyer-level bootstrap 95% CI, plus Within-Store Lift across ≥50-pair merchants.
 10. **Feature Importance & K-Means Personas** — Embed `fig5_feature_importance.png` & `fig6_kmeans_segmentation.png`. Explain why K=2 is statistical max silhouette while K=4 yields actionable CRM personas.
 11. **Live Demo Transition** — Switch screen to terminal (`mongosh` live count check) + live Streamlit dashboard.
@@ -67,8 +67,8 @@
    *Dumping binary archives into GridFS offers no queryable document schema or indexing. We deliberately modeled normalized/embedded NoSQL collections (`pipeline_runs`, `user_profiles`, `merchant_kpis`, `scored_pairs`, `model_metrics`) with compound indexes tailored to dashboard access patterns.*
 3. **Why choose Spark MLlib instead of scikit-learn or DuckDB?**  
    *With 54.93M behavioral rows (1.91 GB), Spark's distributed memory execution, explicit `StructType` ingestion, semi-joins, and broadcast joins scale horizontally beyond single-node RAM, matching CCS4406 Chapter 3 & 4 principles.*
-4. **Why is ROC-AUC ~0.65 (Test ROC-AUC 0.6521; PR-AUC 0.1159 vs 0.0605 baseline) rather than 0.95?**  
-   *Predicting 6-month repeat purchases after a single festival lacks unobserved real-world drivers (prices, discounts, shipping quality, competitor offers). More importantly, Accuracy is deceptive (~93.95% for an all-zero model); our business objective is ranking top-decile prospects, where GBT delivers 2.341× Lift (95% CI: 2.194×–2.483×) over random.*
+4. **Why is ROC-AUC ~0.65 (Test ROC-AUC 0.6521; PR-AUC 0.1159 vs 0.0593 baseline) rather than 0.95?**  
+   *Predicting 6-month repeat purchases after a single festival lacks unobserved real-world drivers (prices, discounts, shipping quality, competitor offers). More importantly, Accuracy is deceptive (94.07% for an all-zero model); our business objective is ranking top-decile prospects, where GBT delivers 2.341× Lift (95% CI: 2.194×–2.483×) over random.*
 5. **How did you prevent data leakage?**  
    *Three controls: (a) excluded 46 post-cutoff events on 12 November; (b) performed a strict buyer-disjoint 60/20/20 split so no buyer appears in two splits; (c) tuned thresholds and selected the champion model strictly on validation AP before touching the test set.*
 6. **Why include `user_info_format1.csv` if demographics have weak signal?**  
