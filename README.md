@@ -8,7 +8,8 @@
 **Live Cloud Dashboard (MongoDB Atlas Connected):** https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/
 
 Universiti Putra Malaysia (UPM) — Faculty of Computer Science and Information Technology  
-Course: **CCS4406: Big Data Analytics** | Deadline: **3 January 2027, 5:00 PM**
+Course: **CCS4406: Big Data Analytics** | **Group 8** | Lecturer: **Dr. Fatin Izzati binti Ramli** | Deadline: **3 January 2027, 5:00 PM**  
+**Group 8 Members:** PING WENCHAO (`226969`) · LI JIATONG (`226802`) · SUMAIA ISLAM (`231836`) · PAN ZIHENG (`226922`) · ZHANG JIAQIAN (`227179`)
 
 ---
 
@@ -44,7 +45,7 @@ Stage 3 — Live Interactive Executive BI Dashboard (Streamlit + Plotly + pymong
    ├──► Tab 3: Merchant Scatter Leaderboard, Drill-Down (embedded monthly_traffic[]) & Store CSV Export
    ├──► Tab 4: PR/ROC Curves, Model/Cohort-Aware Threshold Explorer, Ablation & Feature Importance
    ├──► Tab 5: Live Indexed MongoDB Lookup (user_profiles 212k + scored_pairs 52k), Decile Browser & Anchored What-If
-   └──► Tab 6: Platform Monthly Funnel (54.93M events), Partition Compression, Timings & PDPA Governance
+   └──► Tab 6: Visual Data Lineage Explorer, Real Raw/Gold Samples, Monthly Funnel, Partition Stats & Live MongoDB Collection/Index Inspector
 ```
 
 ---

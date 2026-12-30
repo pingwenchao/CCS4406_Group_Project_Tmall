@@ -1,21 +1,23 @@
 # 15-Minute Group Presentation Script & Live Demo Runbook
 **Course:** CCS4406 Big Data Analytics (UPM)  
+**Group:** Group 8 | **Lecturer:** Dr. Fatin Izzati binti Ramli  
+**Members:** PING WENCHAO (`226969`), LI JIATONG (`226802`), SUMAIA ISLAM (`231836`), PAN ZIHENG (`226922`), ZHANG JIAQIAN (`227179`)  
 **Project:** Predicting Repeat Purchases After Tmall's Double 11 — An End-to-End PySpark, MongoDB & Interactive BI Pipeline  
 **Total Time:** **15 Minutes** (12 min presentation + live demo | 3 min Q&A buffer)  
 **Rubric Target:** Exemplary (80%–100%) — Confident, cohesive delivery within time limit; smooth live demo; authoritative Q&A.
 
 ---
 
-## Speaker Timing Allocation (4–5 Members)
+## Speaker Timing Allocation (Group 8 — 5 Members)
 
-| Slot | Time | Speaker Role | Section Covered |
-| :--- | :--- | :--- | :--- |
-| 1 | `0:00 – 2:00` | Member 1 (Lead / PM) | Business problem, Double 11 dataset scale (54.9M rows), CLO2 objectives & architecture blueprint |
-| 2 | `2:00 – 4:30` | Member 2 (Data Engineer) | Stage 1: Fresh Kaggle SHA-256 ingest, Bronze Parquet monthly partitioning, MongoDB 7.0 5-collection schema |
-| 3 | `4:30 – 7:00` | Member 3 (ETL Engineer) | Stage 2A: Data quality audit (46 late clicks, 91K missing brands, `user_info` integration), 36-feature PySpark SQL ETL |
-| 4 | `7:00 – 9:30` | Member 4 (ML Scientist) | Stage 2B: Buyer-disjoint split, Spark MLlib LR/RF/GBT, ablation study, Bootstrap CI, within-store lift & K-Means personas |
-| 5 | `9:30 – 12:30` | Member 5 / All (BI & Live Demo) | Live Dashboard Walkthrough (MongoDB connected) + Business Playbooks & ROI Simulator |
-| Q&A | `12:30 – 15:00` | All Members | Lecturer Q&A (use prepared answers below) |
+| Slot | Time | Speaker (Matric No.) | Role | Section Covered |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `0:00 – 2:00` | **PING WENCHAO (`226969`)** | Project Lead / PM | Business problem, Double 11 dataset scale (54.9M rows), CLO2 objectives & architecture overview |
+| 2 | `2:00 – 4:30` | **LI JIATONG (`226802`)** | Data Engineer | Stage 1: Fresh Kaggle SHA-256 ingest, Bronze Parquet monthly partitioning, MongoDB 7.0 / Atlas 5-collection schema |
+| 3 | `4:30 – 7:00` | **SUMAIA ISLAM (`231836`)** | ETL Engineer | Stage 2A: Data quality audit (46 late clicks, 91K missing brands, `user_info` integration), 36-feature PySpark SQL ETL |
+| 4 | `7:00 – 9:45` | **ZHANG JIAQIAN (`227179`)** | ML Scientist | Stage 2B: Buyer-disjoint split, Spark MLlib LR/RF/GBT, ablation study, Bootstrap CI, within-store lift & K-Means personas |
+| 5 | `9:45 – 12:30` | **PAN ZIHENG (`226922`)** | BI & Cloud Lead | Stage 3: Live Cloud Dashboard Walkthrough (Tabs 1–6 incl. Lineage & MongoDB Inspector) + Business Playbooks |
+| Q&A | `12:30 – 15:00` | **All Group 8 Members** | Team | Lecturer Q&A (use prepared answers below) |
 
 ---
 
@@ -52,7 +54,8 @@
 - **0:00–0:30 (Pipeline & MongoDB proof):** Show `mongosh` running `countDocuments()` across all 5 collections and one `merchant_kpis` document containing embedded `monthly_traffic`.
 - **0:30–1:30 (Tab 1 — Campaign & ROI Planner):** Slide Review Capacity (`10%` → `20%` → `10%`) and `Incremental Attribution (%)` (`50%` → `100%` → `50%`) to demonstrate why only D1 breaks even under conservative assumptions; switch `Ranking Model` (`GBT` ↔ `LR`) in the sidebar to show live multi-model comparison; click CSV export.
 - **1:30–2:15 (Tab 2 & Tab 3 — Personas, Demographics & Store Drill-Down):** Filter by a persona; point out the Age/Gender breakdown charts; switch to Tab 3 to show the Eligible Stores Volume vs. Lift scatter leaderboard, pick a high-volume merchant to display embedded MongoDB `monthly_traffic[]` + export single-store CSV.
-- **2:15–3:00 (Tab 4 & Tab 5 — Threshold & Live MongoDB Lookup):** Drag the model/cohort-aware Decision Threshold slider to show live Precision/Recall/Accuracy trade-offs; open Tab 5 `Search Custom user_id / merchant_id` to demonstrate a timed live indexed query against MongoDB Atlas (`user_profiles` 212k + `scored_pairs` 52k), then tweak What-If sliders to show the anchored surrogate delta.
+- **2:00–2:40 (Tab 4 & Tab 5 — Threshold & Live MongoDB Lookup):** Drag the model/cohort-aware Decision Threshold slider to show live Precision/Recall/Accuracy trade-offs; open Tab 5 `Search Custom user_id / merchant_id` to demonstrate a timed live indexed query against MongoDB Atlas (`user_profiles` 212k + `scored_pairs` 52k), then tweak What-If sliders to show the anchored surrogate delta.
+- **2:40–3:00 (Tab 6 — Visual Data Lineage & Live MongoDB Inspector):** Open Tab 6 to show the interactive Visual Data Lineage Explorer, real raw CSV vs. Gold Parquet sample records, monthly funnel/compression audit, and live MongoDB Atlas collection & index inspector.
 
 ---
 

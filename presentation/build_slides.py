@@ -214,7 +214,15 @@ def main() -> None:
     stripe = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.28), SLIDE_H)
     stripe.fill.solid(); stripe.fill.fore_color.rgb = TEAL; stripe.line.fill.background()
 
-    tb = s.shapes.add_textbox(Inches(0.95), Inches(1.25), Inches(11.6), Inches(4.5))
+    # Official UPM logo in crisp white pill at top-right
+    logo_path = Path(cfg["project_root"]) / "assets" / "upm_logo.png"
+    if logo_path.exists():
+        pill = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(10.05), Inches(0.45), Inches(2.75), Inches(1.22))
+        pill.adjustments[0] = 0.12
+        pill.fill.solid(); pill.fill.fore_color.rgb = WHITE; pill.line.fill.background()
+        add_pic_fit(s, logo_path, 10.22, 0.56, 2.41, 1.0)
+
+    tb = s.shapes.add_textbox(Inches(0.95), Inches(1.25), Inches(9.0), Inches(4.0))
     tf = tb.text_frame; tf.word_wrap = True
     p = tf.paragraphs[0]
     r = p.add_run()
@@ -226,24 +234,24 @@ def main() -> None:
     r2.font.size = Pt(44); r2.font.bold = True; r2.font.color.rgb = WHITE; r2.font.name = "Calibri"
     p3 = tf.add_paragraph(); p3.space_before = Pt(18)
     r3 = p3.add_run()
-    r3.text = "End-to-End Pipeline: Medallion Parquet Lake + MongoDB 7.0 + Apache Spark 3.5 (PySpark SQL & MLlib) + Live Streamlit BI Dashboard"
-    r3.font.size = Pt(17); r3.font.color.rgb = RGBColor(0xD0, 0xE1, 0xF0); r3.font.name = "Calibri"
+    r3.text = "End-to-End Pipeline: Medallion Parquet Lake + MongoDB 7.0 / Atlas + Apache Spark 3.5 (PySpark SQL & MLlib) + Live Streamlit BI Dashboard"
+    r3.font.size = Pt(16.5); r3.font.color.rgb = RGBColor(0xD0, 0xE1, 0xF0); r3.font.name = "Calibri"
 
     add_card(
-        s, 0.95, 5.25, 11.4, 1.45,
-        "Group Members & Submission Info",
+        s, 0.95, 5.20, 11.4, 1.55,
+        "Group 8 Members & Submission Info",
         [
-            "PING WENCHAO (226969)  ·  [Teammate 2]  ·  [Teammate 3]  ·  [Teammate 4]  ·  [Teammate 5]",
-            "Lecturer: [Insert Lecturer Name]    |    Group No.: [Insert Group No.]    |    Deadline: 3 January 2027, 5:00 PM",
+            "PING WENCHAO (226969)  ·  LI JIATONG (226802)  ·  SUMAIA ISLAM (231836)  ·  PAN ZIHENG (226922)  ·  ZHANG JIAQIAN (227179)",
+            "Lecturer: Dr. Fatin Izzati binti Ramli    |    Group No.: Group 8    |    Deadline: 3 January 2027, 5:00 PM",
             "GitHub: https://github.com/pingwenchao/CCS4406_Group_Project_Tmall   |   Live App: https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/",
         ],
-        border_color=MINT, bg_color=RGBColor(0x16, 0x3A, 0x5A), title_size=13, body_size=12,
+        border_color=MINT, bg_color=RGBColor(0x16, 0x3A, 0x5A), title_size=13, body_size=11.0,
     )
     # Fix card text color on dark bg
     for para in list(s.shapes)[-1].text_frame.paragraphs:
         for run in para.runs:
             run.font.color.rgb = WHITE
-    add_notes(s, "[0:00–0:45 | Member 1] Welcome, introduce UPM CCS4406 team, project goal (Tmall Double 11 repeat-buyer prediction), and full end-to-end integration across Parquet, MongoDB 7.0, Apache Spark 3.5, and live Streamlit BI.")
+    add_notes(s, "[0:00–0:45 | PING WENCHAO (226969)] Welcome, introduce Group 8 (UPM CCS4406), project goal (Tmall Double 11 repeat-buyer prediction), and full end-to-end integration across Parquet, MongoDB 7.0 / Atlas, Apache Spark 3.5, and live Streamlit BI.")
 
     # ---------- SLIDE 2: BUSINESS PROBLEM ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -262,7 +270,7 @@ def main() -> None:
         "Engineer 36 leak-free features and compare 3 Spark MLlib supervised classifiers + K-Means.",
         "Deliver a live MongoDB-connected BI dashboard with ROI break-even, store drill-down & What-If.",
     ], border_color=TEAL)
-    add_notes(s, "[0:45–1:30 | Member 1] Frame the business dilemma: finite outreach budget + 6.12% baseline repeat rate means ranking beats blanket discounting. Highlight CLO2 mandate of integrating 3+ big data tools.")
+    add_notes(s, "[0:45–1:30 | PING WENCHAO (226969)] Frame the business dilemma: finite outreach budget + 6.12% baseline repeat rate means ranking beats blanket discounting. Highlight CLO2 mandate of integrating 3+ big data tools.")
 
     # ---------- SLIDE 3: DATASET SCALE ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -290,13 +298,13 @@ def main() -> None:
         f"SHA-256: {dl['archive_sha256'][:16]}…",
         "Pseudonymized IDs (PDPA-aligned).",
     ], border_color=TEAL)
-    add_notes(s, "[1:30–2:00 | Member 1] Emphasize why this dataset genuinely requires distributed big data tools rather than spreadsheets, and point out our SHA-256 provenance manifest.")
+    add_notes(s, "[1:30–2:00 | PING WENCHAO (226969)] Emphasize why this dataset genuinely requires distributed big data tools rather than spreadsheets, and point out our SHA-256 provenance manifest.")
 
     # ---------- SLIDE 4: ARCHITECTURE ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
     add_header(s, "End-to-End Big Data Architecture Blueprint", "Seamless 4-layer integration across storage, PySpark 3.5, MongoDB 7.0, and live BI", 4)
     add_pic_fit(s, figs / "fig1_architecture_blueprint.png", 0.45, 1.15, 12.43, 5.8)
-    add_notes(s, "[2:00–3:00 | Member 2] Walk left-to-right across the 4 layers: Kaggle raw ingest -> Bronze/Silver/Gold Parquet + MongoDB 7.0 -> PySpark SQL & MLlib -> Live Streamlit + Plotly dashboard.")
+    add_notes(s, "[2:00–3:00 | LI JIATONG (226802)] Walk left-to-right across the 4 layers: Kaggle raw ingest -> Bronze/Silver/Gold Parquet + MongoDB 7.0 / Atlas -> PySpark SQL & MLlib -> Live Streamlit + Plotly dashboard.")
 
     # ---------- SLIDE 5: STORAGE & MONGODB ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -324,7 +332,7 @@ def main() -> None:
         "dim_time → monthly_funnel (May–Nov 2015).",
         "Why dual storage? Parquet excels at 55M-row scans; MongoDB serves sub-second UI lookups.",
     ], border_color=NAVY, body_size=10.8)
-    add_notes(s, "[3:00–4:30 | Member 2] Contrast true NoSQL document design (embedded monthly_traffic[] arrays + compound indexes) against GridFS binary blobs. Highlight 3.84x Snappy compression and star-schema mapping.")
+    add_notes(s, "[3:00–4:30 | LI JIATONG (226802)] Contrast true NoSQL document design (embedded monthly_traffic[] arrays + compound indexes) against GridFS binary blobs. Highlight 3.84x Snappy compression and star-schema mapping.")
 
     # ---------- SLIDE 6: DATA CLEANSING ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -338,7 +346,7 @@ def main() -> None:
         "user_info cleaned (age/gender nulls imputed + missingness flag; 98.7% pair coverage).",
         "Nov (11 days alone!) reaches 20.6M events — 2.4× October's entire month.",
     ], border_color=TEAL, body_size=10.8)
-    add_notes(s, "[4:30–5:45 | Member 3] Explain each audit decision clearly, especially why missing brands and duplicate clicks were retained intentionally and why 12 Nov events had to be dropped.")
+    add_notes(s, "[4:30–5:45 | SUMAIA ISLAM (231836)] Explain each audit decision clearly, especially why missing brands and duplicate clicks were retained intentionally and why 12 Nov events had to be dropped.")
 
     # ---------- SLIDE 7: FEATURE ENGINEERING ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -363,7 +371,7 @@ def main() -> None:
         "Strict buyer-disjoint 60/20/20 split (asserted 0 overlapping buyers).",
         "um_has_prior_touch flag eliminates linear-model sentinel distortion.",
     ], border_color=CRIMSON, body_size=11)
-    add_notes(s, "[5:45–7:00 | Member 3] Emphasize the fix over naive 185-day recency padding and highlight Spark SQL semi-join / broadcast join optimizations on 54.93M rows.")
+    add_notes(s, "[5:45–7:00 | SUMAIA ISLAM (231836)] Emphasize the fix over naive 185-day recency padding and highlight Spark SQL semi-join / broadcast join optimizations on 54.93M rows.")
 
     # ---------- SLIDE 8: MULTI-MODEL COMPARISON ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -376,7 +384,7 @@ def main() -> None:
         "L2-scaled LR beats RF on sparse 6%-imbalanced ratios.",
         f"Ablation (w/ vs w/o user_info): Test AP {abl['test_ap_delta']:+.5f}, AUC {abl['test_auc_delta']:+.5f} — behavioral history dominates!",
     ], border_color=CRIMSON, body_size=10.5)
-    add_notes(s, "[7:00–8:15 | Member 4] Directly answer the lecturer's request for multi-model comparison! Explain why Accuracy (94.07%) fails here, why GBT beats LR and RF, and present the demographic ablation.")
+    add_notes(s, "[7:00–8:15 | ZHANG JIAQIAN (227179)] Directly answer the lecturer's request for multi-model comparison! Explain why Accuracy (94.07%) fails here, why GBT beats LR and RF, and present the demographic ablation.")
 
     # ---------- SLIDE 9: LIFT & ERRORS ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -386,7 +394,7 @@ def main() -> None:
     add_kpi_tile(s, 3.7, 5.5, 2.85, 1.35, "Top-10% Repeat Rate", f"{boot['selected_repeat_rate_pct']:.2f}%", f"{boot['selected_repeats']:,} / {boot['selected_pairs']:,} pairs", NAVY)
     add_kpi_tile(s, 6.8, 5.5, 2.85, 1.35, "Repeats Captured", f"{boot['repeats_captured_pct']:.1f}%", "In just 10% review capacity", TEAL)
     add_kpi_tile(s, 9.9, 5.5, 2.85, 1.35, f"Within-Store Lift ({ws['eligible_merchants']})", f"{ws['within_store_lift_x']:.2f}×", f"{ws['combined_found_repeats']} vs {ws['expected_random_repeats']:.0f} random", AMBER)
-    add_notes(s, "[8:15–9:00 | Member 4] Point out the monotonic decile drop from 13.9% (D1) down to 3.0% (D10), the 1,000x buyer-level bootstrap CI, and the 246-merchant within-store quota proof.")
+    add_notes(s, "[8:15–9:00 | ZHANG JIAQIAN (227179)] Point out the monotonic decile drop from 13.9% (D1) down to 3.0% (D10), the 1,000x buyer-level bootstrap CI, and the 246-merchant within-store quota proof.")
 
     # ---------- SLIDE 10: EXPLAINABILITY & K-MEANS ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -395,17 +403,17 @@ def main() -> None:
     add_pic_fit(s, figs / "fig6_kmeans_segmentation.png", 6.5, 1.2, 6.45, 3.45)
     seg_rows = [[r.segment_name, f"{int(r.test_buyers):,}", f"{r.median_events:.0f}", f"{r.mean_buy_ratio_pct:.1f}%", f"{r.repeat_rate_pct:.2f}%"] for r in seg_df.itertuples(index=False)]
     add_table(s, 6.55, 4.78, 6.3, 1.95, ["Persona", "Buyers", "Med. Ev.", "Buy Ratio", "Repeat"], seg_rows, font_size=9.5)
-    add_notes(s, "[9:00–9:45 | Member 4] Highlight top predictors (item breadth, store conversion ratio, pair buys). Explain K=2 max silhouette vs K=4 actionable personas (note Focused Buyers' 28.6% buy ratio vs Power Shoppers' 7.31% repeat rate).")
+    add_notes(s, "[9:00–9:45 | ZHANG JIAQIAN (227179)] Highlight top predictors (item breadth, store conversion ratio, pair buys). Explain K=2 max silhouette vs K=4 actionable personas (note Focused Buyers' 28.6% buy ratio vs Power Shoppers' 7.31% repeat rate).")
 
     # ---------- SLIDE 11: LIVE DASHBOARD & VERIFICATION ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
     add_header(s, "Stage 3: Live MongoDB Dashboard & Execution Evidence", "Live Cloud URL: ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app  (MongoDB Atlas Live)", 11)
     add_pic_fit(s, shots / "dashboard_live_overview.png", 0.4, 1.2, 6.55, 4.85)
     add_pic_fit(s, shots / "terminal_verification_evidence.png", 7.1, 1.2, 5.8, 4.85)
-    add_card(s, 0.4, 6.12, 12.5, 0.85, "6 Interactive Modules Verified With Zero DOM Exceptions", [
-        "1. Campaign & ROI Break-Even   ·   2. K-Means Personas   ·   3. Merchant Drill-Down (embedded arrays)   ·   4. Model Threshold Explorer   ·   5. Custom Pair What-If   ·   6. Pipeline & PDPA Audit",
-    ], border_color=TEAL, title_size=11, body_size=10.5)
-    add_notes(s, "[9:45–11:15 | Member 5] Show live dashboard screenshot and terminal verification side-by-side, then switch screen to browser (http://localhost:8501) for the 2–3 minute interactive live demo walkthrough!")
+    add_card(s, 0.4, 6.08, 12.5, 0.90, "6 Upgraded Cloud Modules (Global Persona Filter + Live GBT / LR / RF Model Switcher)", [
+        "1. Campaign & ROI Attribution   ·   2. Personas & Demographics   ·   3. Merchant Scatter & Drill-Down   ·   4. Threshold Explorer   ·   5. Timed MongoDB Lookup & What-If   ·   6. Lineage, Samples & MongoDB Inspector",
+    ], border_color=TEAL, title_size=11, body_size=9.9)
+    add_notes(s, "[9:45–11:15 | PAN ZIHENG (226922)] Show live dashboard screenshot and terminal verification side-by-side, then switch screen to the live cloud dashboard (https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/) for the 2–3 minute interactive demo walkthrough covering global filters, ROI attribution, timed MongoDB lookup, and Tab 6 Visual Data Lineage & MongoDB Inspector!")
 
     # ---------- SLIDE 12: BUSINESS RECOMMENDATIONS ----------
     s = prs.slides.add_slide(blank); set_bg(s, LIGHT)
@@ -431,7 +439,7 @@ def main() -> None:
         "2. Prove: Measure incremental repeat rate, net margin & opt-outs.",
         "3. Scale: Expand deciles only where net ROI > break-even.",
     ], border_color=TEAL, body_size=11)
-    add_notes(s, "[11:15–12:30 | All] Summarize actionable playbooks, causal honesty, and Ch7 phased rollout. Invite questions for Q&A (12:30–15:00) using prepared answers in Presentation_Script_15min.md.")
+    add_notes(s, "[11:15–12:30 | All Group 8 Members] Summarize actionable playbooks, causal honesty, and Ch7 phased rollout. Invite questions for Q&A (12:30–15:00) using prepared answers in Presentation_Script_15min.md.")
 
     out_path = Path(cfg["project_root"]) / "presentation" / "CCS4406_Group_Project_Presentation.pptx"
     prs.save(str(out_path))
