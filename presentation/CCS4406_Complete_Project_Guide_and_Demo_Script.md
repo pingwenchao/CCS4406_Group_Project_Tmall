@@ -1,9 +1,12 @@
 # CCS4406 Big Data Analytics — Complete Project Guide, Architecture Handbook & Live Demo Script
 
 **Course:** CCS4406: Big Data Analytics — Universiti Putra Malaysia (UPM), Faculty of Computer Science and Information Technology  
+**Group:** Group 8 (`PING WENCHAO 226969` · `LI JIATONG 226802` · `SUMAIA ISLAM 231836` · `PAN ZIHENG 226922` · `ZHANG JIAQIAN 227179`)  
+**Lecturer:** Dr. Fatin Izzati binti Ramli  
 **Project Title:** Predicting Repeat Purchases After Tmall's Double 11 — An End-to-End Medallion Parquet Lake, Apache Spark 3.5 (PySpark SQL & MLlib), MongoDB Atlas, and Live Streamlit BI Pipeline  
-**Version:** Aligned with GitHub commit `0adddad` (all 6 dashboard tabs + Tab 6 Visual Data Lineage & Live MongoDB Inspector verified live)  
-**Purpose:** Single comprehensive handbook for team onboarding, lecturer walkthroughs, live defense execution, and Q&A preparation.
+**Version:** Aligned with GitHub `main` (all 6 dashboard tabs + Tab 6 Visual Data Lineage & Live MongoDB Inspector verified live)  
+**Note:** For the unified 5-member, 15-minute slide + live demo word-for-word master script, see [`Presentation_Script_15min.md`](Presentation_Script_15min.md).  
+**Purpose:** Technical onboarding handbook and extended live demo deep-dive reference.
 
 ---
 
@@ -226,7 +229,7 @@ Get-Content outputs\logs\mongodb_verification.txt
 
 ### Opening (0:00 – 0:15)
 > `[SCREEN: Tab A — Kaggle Dataset Page]`  
-> "Good morning, Dr. [Lecturer Name] and everyone. Today, our group will walk you through our end-to-end Big Data pipeline predicting repeat purchases after Tmall's Double 11—moving step by step from the raw 55-million-row dataset, through PySpark ETL and Spark MLlib modeling, to MongoDB Atlas and our live cloud BI dashboard."
+> "Good morning, Dr. Fatin Izzati binti Ramli and everyone. Today, our group will walk you through our end-to-end Big Data pipeline predicting repeat purchases after Tmall's Double 11—moving step by step from the raw 55-million-row dataset, through PySpark ETL and Spark MLlib modeling, to MongoDB Atlas and our live cloud BI dashboard."
 
 ### Step 1 — Original Dataset Website (0:15 – 0:35)
 > `[ACTION: Point to dataset title and file list showing user_log_format1.csv — 1.91 GB]`  
