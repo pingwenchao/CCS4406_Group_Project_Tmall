@@ -427,7 +427,7 @@ def main() -> None:
     s = prs.slides.add_slide(blank); set_bg(s)
     add_header(s, "End-to-End Architecture Blueprint", "Four connected layers spanning storage, PySpark 3.5, MongoDB 7.0 / Atlas, and Streamlit Cloud", 4)
     add_pic_fit(s, figs / "fig1_architecture_blueprint.png", 0.55, 1.25, 12.23, 5.55, border=True)
-    add_notes(s, "[2:00–3:00 | LI JIATONG (226802)] Walk left-to-right across the 4 layers: Kaggle raw ingest -> Bronze/Silver/Gold Parquet + MongoDB 7.0 / Atlas -> PySpark SQL & MLlib -> Live Streamlit + Plotly dashboard.")
+    add_notes(s, "[2:00–2:55 | Speaker 2 (TBD — Data Engineer)] Walk left-to-right across the 4 layers: Kaggle raw ingest -> Bronze/Silver/Gold Parquet + MongoDB 7.0 / Atlas -> PySpark SQL & MLlib -> Live Streamlit + Plotly dashboard.")
 
     # ---------- SLIDE 5: STORAGE & MONGODB ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -458,7 +458,7 @@ def main() -> None:
         "dim_time -> monthly_funnel (May-Nov 2015).",
         "Parquet optimizes 55M-row scans; MongoDB serves indexed UI lookups.",
     ], title_size=12.5, body_size=10.8, boxed=True)
-    add_notes(s, "[3:00–4:30 | LI JIATONG (226802)] Contrast queryable NoSQL document design (embedded monthly_traffic[] arrays + compound indexes) against binary blob storage. Highlight 3.84x Snappy compression and star-schema mapping.")
+    add_notes(s, "[2:55–4:00 | Speaker 2 (TBD — Data Engineer)] Contrast queryable NoSQL document design (embedded monthly_traffic[] arrays + compound indexes) against binary blob storage. Highlight 3.84x Snappy compression and star-schema mapping.")
 
     # ---------- SLIDE 6: DATA CLEANSING ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -472,7 +472,7 @@ def main() -> None:
         "Cleaned user_info nulls with one-hot encoding and missingness flag (98.7% pair coverage).",
         "November (11 days only) reaches 20.6M events — 2.4x all of October.",
     ], title_size=13, body_size=11.0, boxed=True)
-    add_notes(s, "[4:30–5:45 | SUMAIA ISLAM (231836)] Explain each audit decision clearly, especially why missing brands and duplicate clicks were retained intentionally and why 12 Nov events had to be dropped.")
+    add_notes(s, "[4:00–5:00 | Speaker 3 (TBD — ETL Engineer)] Explain each audit decision clearly, especially why missing brands and duplicate clicks were retained intentionally and why 12 Nov events had to be dropped.")
 
     # ---------- SLIDE 7: FEATURE ENGINEERING ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -499,7 +499,7 @@ def main() -> None:
         "Strict buyer-disjoint 60/20/20 split (asserted 0 overlapping buyers).",
         "um_has_prior_touch indicator removes linear-model sentinel distortion.",
     ], title_size=12.5, body_size=11.0, boxed=True)
-    add_notes(s, "[5:45–7:00 | SUMAIA ISLAM (231836)] Emphasize the fix over naive 185-day recency padding and highlight Spark SQL semi-join / broadcast join optimizations on 54.93M rows.")
+    add_notes(s, "[5:00–6:00 | Speaker 3 (TBD — ETL Engineer)] Emphasize the fix over naive 185-day recency padding and highlight Spark SQL semi-join / broadcast join optimizations on 54.93M rows.")
 
     # ---------- SLIDE 8: MULTI-MODEL COMPARISON (FIXED TABLE WIDTHS!) ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -529,7 +529,7 @@ def main() -> None:
         "L2-scaled Logistic Regression beats RF on sparse 6%-imbalanced behavioral ratios.",
         f"Ablation (w/ vs w/o user_info): Test AP {abl['test_ap_delta']:+.5f}, AUC {abl['test_auc_delta']:+.5f} — behavioral history dominates.",
     ], title_size=12.5, body_size=10.8, boxed=True)
-    add_notes(s, "[7:00–8:15 | ZHANG JIAQIAN (227179)] Walk through the three Spark MLlib models, explain why 94.07% raw Accuracy fails under 5.93% test prevalence, and summarize the demographic ablation result.")
+    add_notes(s, "[6:00–6:55 | Speaker 4 (TBD — ML Scientist)] Walk through the three Spark MLlib models, explain why 94.07% raw Accuracy fails under 5.93% test prevalence, and summarize the demographic ablation result.")
 
     # ---------- SLIDE 9: LIFT & ERRORS ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -539,7 +539,7 @@ def main() -> None:
     add_kpi_tile(s, 3.70, 5.52, 2.84, 1.32, "Top-10% Repeat Rate", f"{boot['selected_repeat_rate_pct']:.2f}%", f"{boot['selected_repeats']:,} / {boot['selected_pairs']:,} pairs")
     add_kpi_tile(s, 6.80, 5.52, 2.84, 1.32, "Repeats Captured", f"{boot['repeats_captured_pct']:.1f}%", "In top 10% capacity")
     add_kpi_tile(s, 9.90, 5.52, 2.83, 1.32, f"Within-Store ({ws['eligible_merchants']} Stores)", f"{ws['within_store_lift_x']:.2f}x", f"{ws['combined_found_repeats']} vs {ws['expected_random_repeats']:.0f} random")
-    add_notes(s, "[8:15–9:00 | ZHANG JIAQIAN (227179)] Point out the monotonic decile drop from 13.9% (D1) down to 3.0% (D10), the 1,000x buyer-level bootstrap CI, and the 246-merchant within-store quota proof.")
+    add_notes(s, "[6:55–7:40 | Speaker 4 (TBD — ML Scientist)] Point out the monotonic decile drop from 13.9% (D1) down to 3.0% (D10), the 1,000x buyer-level bootstrap CI, and the 246-merchant within-store quota proof.")
 
     # ---------- SLIDE 10: EXPLAINABILITY & K-MEANS ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -558,7 +558,7 @@ def main() -> None:
         font_size=9.8,
         first_col_bold=True,
     )
-    add_notes(s, "[9:00–9:45 | ZHANG JIAQIAN (227179)] Highlight top predictors (item breadth, store conversion ratio, pair buys). Explain K=2 max silhouette vs K=4 actionable CRM personas.")
+    add_notes(s, "[7:40–8:30 | Speaker 4 (TBD — ML Scientist)] Highlight top predictors (item breadth, store conversion ratio, pair buys). Explain K=2 max silhouette vs K=4 actionable CRM personas.")
 
     # ---------- SLIDE 11: LIVE CLOUD DASHBOARD & VERIFICATION ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -568,7 +568,7 @@ def main() -> None:
     add_section_bullets(s, 0.55, 6.00, 12.18, 0.85, "Six Live Cloud Modules (Global Persona Filter + Live GBT / LR / RF Switcher)", [
         "1. Campaign & ROI Attribution   ·   2. Personas & Demographics   ·   3. Merchant Scatter & Drill-Down   ·   4. Threshold Explorer   ·   5. Timed MongoDB Lookup & What-If   ·   6. Lineage & Inspector",
     ], title_size=11.0, body_size=9.4, boxed=True)
-    add_notes(s, "[9:45–11:15 | PAN ZIHENG (226922)] Show the live MongoDB Atlas dashboard screenshot and terminal execution log side-by-side, then switch to the live browser tab (https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/) for the 3-minute interactive walkthrough covering global filters, ROI attribution, timed MongoDB lookup, and Tab 6 Visual Data Lineage & MongoDB Inspector!")
+    add_notes(s, "[8:30–11:05 | Speaker 5 (TBD — BI & Cloud Lead)] Show the live MongoDB Atlas dashboard screenshot and terminal execution log side-by-side, then switch to the live browser tab (https://ccs4406groupprojecttmall-vw59rpxdchtafvhtrftavg.streamlit.app/) for the 2.5-minute interactive walkthrough covering global filters, ROI attribution, timed MongoDB lookup, and Tab 6 Visual Data Lineage & MongoDB Inspector!")
 
     # ---------- SLIDE 12: BUSINESS RECOMMENDATIONS ----------
     s = prs.slides.add_slide(blank); set_bg(s)
@@ -596,7 +596,7 @@ def main() -> None:
         "2. Measure: Track incremental repeat rate, net margin, and opt-outs.",
         "3. Scale: Expand deciles only where incremental ROI > break-even.",
     ], title_size=13, body_size=11.2, boxed=True)
-    add_notes(s, "[11:15–12:30 | All Group 8 Members] Summarize actionable playbooks, causal limitations, PDPA alignment, and the three-phase rollout plan. Invite questions for Q&A (12:30–15:00) using prepared answers in Presentation_Script_15min.md.")
+    add_notes(s, "[11:05–12:00 | Speaker 5 (TBD — BI & Cloud Lead)] Summarize actionable playbooks, causal limitations, PDPA alignment, and the three-phase rollout plan. Invite questions for Q&A (12:00–15:00) using role-based answers in Presentation_Script_15min.md.")
 
     out_path = root_dir / "presentation" / "CCS4406_Group_Project_Presentation.pptx"
     prs.save(str(out_path))

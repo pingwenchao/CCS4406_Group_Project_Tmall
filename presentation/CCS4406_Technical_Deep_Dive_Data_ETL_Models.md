@@ -3,7 +3,7 @@
 
 **Course / 课程：** CCS4406: Big Data Analytics — Universiti Putra Malaysia (UPM)  
 **Project / 项目：** Tmall Double 11 Repeat-Buyer Prediction (`Alibaba Tianchi IJCAI-15`)  
-**Codebase Reference / 代码基准：** GitHub `main` @ `0adddad`  
+**Codebase Reference / 代码基准：** GitHub `main`  
 **Verified Pipeline Artifacts / 数据来源：** `outputs/metrics/{download_manifest,stage1_storage_audit,data_quality_audit,model_metrics_summary,whatif_surrogate}.json`
 
 ---

@@ -13,14 +13,17 @@
 
 ## 1. Group 8 Speaker & Timing Allocation
 
-| Slot | Time | Speaker (Matric No.) | Role | Slides / Live Demo Covered | Est. Spoken Words |
+> **Open Slot Selection:** **PING WENCHAO (`226969`)** is assigned to **Part 1 (Slides 1–3)**. The remaining Group 8 teammates may choose **Slots 2–5** below:  
+> *Teammate pool: `LI JIATONG (226802)` · `SUMAIA ISLAM (231836)` · `PAN ZIHENG (226922)` · `ZHANG JIAQIAN (227179)`*
+
+| Slot | Time | Speaker | Role | Slides / Live Demo Covered | Spoken Words (EN) |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| **1** | `0:00 – 2:00` | **PING WENCHAO (`226969`)** | Project Lead / PM | **Slides 1–3** (Opening, Business Problem, 54.93M-row Dataset & SHA-256) | ~265 words |
-| **2** | `2:00 – 4:00` | **LI JIATONG (`226802`)** | Data Engineer | **Slides 4–5** (4-Layer Architecture, Bronze Parquet `3.84×`, Star-Schema & MongoDB Atlas) | ~265 words |
-| **3** | `4:00 – 6:00` | **SUMAIA ISLAM (`231836`)** | ETL Engineer | **Slides 6–7** (Data Quality Audit, Monthly Surge, 36-Feature PySpark SQL ETL & Anti-Leakage) | ~265 words |
-| **4** | `6:00 – 8:30` | **ZHANG JIAQIAN (`227179`)** | ML Scientist | **Slides 8–10** (LR/RF/GBT, `94.07%` Accuracy Trap, Ablation, `2.34×`/`1.92×` Lift, Feature Importance & K-Means) | ~330 words |
-| **5** | `8:30 – 12:00` | **PAN ZIHENG (`226922`)** | BI & Cloud Lead | **Slide 11 + Live Demo (2:30, Tabs 1–6 + Atlas Inspector) + Slide 12** (Playbooks, PDPA, Rollout & Closing) | ~455 words |
-| **Q&A** | `12:00 – 15:00` | **All Group 8 Members** | Team | Lecturer Q&A (pre-assigned ownership in Section 5) | — |
+| **1** | `0:00 – 2:00` | **PING WENCHAO (`226969`)** | Project Lead / PM | **Slides 1–3** (Opening, Business Problem, 54.93M-row Dataset & SHA-256) | **264** words |
+| **2** | `2:00 – 4:00` | **Speaker 2 `[TBD — To Be Chosen]`** | Data Engineer | **Slides 4–5** (4-Layer Architecture, Bronze Parquet `3.84×`, Star-Schema & MongoDB Atlas) | **247** words |
+| **3** | `4:00 – 6:00` | **Speaker 3 `[TBD — To Be Chosen]`** | ETL Engineer | **Slides 6–7** (Data Quality Audit, Monthly Surge, 36-Feature PySpark SQL ETL & Anti-Leakage) | **250** words |
+| **4** | `6:00 – 8:30` | **Speaker 4 `[TBD — To Be Chosen]`** | ML Scientist | **Slides 8–10** (LR/RF/GBT, `94.07%` Accuracy Trap, Ablation, `2.34×`/`1.92×` Lift, Feature Importance & K-Means) | **342** words |
+| **5** | `8:30 – 12:00` | **Speaker 5 `[TBD — To Be Chosen]`** | BI & Cloud Lead | **Slide 11 + Live Demo (2:30, Tabs 1–6 + Atlas Inspector) + Slide 12** (Playbooks, PDPA, Rollout & Closing) | **448** words |
+| **Q&A** | `12:00 – 15:00` | **All Group 8 Members** | Team | Lecturer Q&A (role-matched in Section 5) | — |
 
 ---
 
@@ -81,11 +84,11 @@
 - **`[ACTION]`** Point to `user_log_format1.csv` (`1,821.72 MiB`, `54,925,330` rows) and the SHA-256 note.
 
 **English Verbatim:**
-> "Why does this problem genuinely require big data tools? Our dataset comes from Alibaba Tianchi's IJCAI-15 Repeat Buyers competition, downloaded from its public Kaggle mirror and verified with a SHA-256 checksum. The core behavioral log, `user_log_format1.csv`, contains 54.93 million rows totaling 1.82 GiB uncompressed. That is 549 times above the 100,000-row course minimum and 52 times larger than Excel's row limit. We also integrate `user_info_format1.csv` with 424,170 buyer profiles and `train_format1.csv` with ground-truth labels, while strictly excluding `test_format1.csv` because it contains no labels. Next, Jiatong will explain our architecture and Stage 1 storage design."
+> "Why does this problem genuinely require big data tools? Our dataset comes from Alibaba Tianchi's IJCAI-15 Repeat Buyers competition, downloaded from its public Kaggle mirror and verified with a SHA-256 checksum. The core behavioral log, `user_log_format1.csv`, contains 54.93 million rows totaling 1.82 GiB uncompressed. That is 549 times above the 100,000-row course minimum and 52 times larger than Excel's row limit. We also integrate `user_info_format1.csv` with 424,170 buyer profiles and `train_format1.csv` with ground-truth labels, while strictly excluding `test_format1.csv` because it contains no labels. Next, my teammate will explain our architecture and Stage 1 storage design."
 
 ---
 
-### PART 2 — LI JIATONG (`226802`) | `2:00 – 4:00` | Slides 4–5
+### PART 2 — Speaker 2 `[TBD — To Be Chosen]` (Data Engineer) | `2:00 – 4:00` | Slides 4–5
 
 #### Slide 4 — End-to-End Architecture Blueprint (`2:00 – 2:55`)
 - **`[SCREEN]`** Slide 4 (`End-to-End Architecture Blueprint`)
@@ -101,18 +104,18 @@
 - **`[ACTION]`** Point to `3.84x` compression tile and the `scored_pairs` / `merchant_kpis` index rows.
 
 **English Verbatim:**
-> "Zooming into Stage 1, Spark reads the raw CSV using an explicit `StructType` schema and writes Snappy-compressed Bronze Parquet partitioned by month from May to November. This avoids creating millions of tiny files, enables partition pruning, and shrinks storage from 1,821.7 MiB down to 475.0 MiB—a 3.84-times compression saving 73.9 percent of disk space. In our dimensional star schema, `scored_pairs` acts as the fact table, linked to `user_profiles`, `merchant_kpis`, and monthly traffic. In MongoDB, we hold 266,123 structured documents across five collections—never dumping raw zips into GridFS. Each `merchant_kpis` document embeds a seven-month `monthly_traffic` array so store charts load in one query, and `scored_pairs` uses compound indexes like `(merchant_id, gbt_prob DESC)` for sub-second dashboard filtering. I will now pass to Sumaia for Stage 2A data cleansing and features."
+> "Zooming into Stage 1, Spark reads the raw CSV using an explicit `StructType` schema and writes Snappy-compressed Bronze Parquet partitioned by month from May to November. This avoids creating millions of tiny files, enables partition pruning, and shrinks storage from 1,821.7 MiB down to 475.0 MiB—a 3.84-times compression saving 73.9 percent of disk space. In our dimensional star schema, `scored_pairs` acts as the fact table, linked to `user_profiles`, `merchant_kpis`, and monthly traffic. In MongoDB, we hold 266,123 structured documents across five collections—never dumping raw zips into GridFS. Each `merchant_kpis` document embeds a seven-month `monthly_traffic` array so store charts load in one query, and `scored_pairs` uses compound indexes like `(merchant_id, gbt_prob DESC)` for sub-second dashboard filtering. I will now hand over to my teammate for Stage 2A data cleansing and features."
 
 ---
 
-### PART 3 — SUMAIA ISLAM (`231836`) | `4:00 – 6:00` | Slides 6–7
+### PART 3 — Speaker 3 `[TBD — To Be Chosen]` (ETL Engineer) | `4:00 – 6:00` | Slides 6–7
 
 #### Slide 6 — Stage 2A: Data Quality Audit & Monthly Traffic (`4:00 – 5:00`)
 - **`[SCREEN]`** Slide 6 (`Stage 2A: Data Quality Audit and Monthly Traffic`)
 - **`[ACTION]`** Point to the November spike (`20.6M`) and the cleansing summary box.
 
 **English Verbatim:**
-> "Thank you, Jiatong. Before training any model, we ran an automated column-level quality audit in PySpark. First, we found and removed 46 clicks dated November 12—one day after Double 11—so future leakage could never sneak into our features. That left 54,925,284 clean events. Second, `brand_id` had 91,015 missing values; instead of dropping valid orders, we flagged missingness and counted only distinct known brands. Third, 13.75 million rows—25.03 percent—look like exact duplicates only because `time_stamp` has no hour or minute. Dropping them blindly would erase real repeated browsing, so we kept and documented them. We also cleaned `user_info` demographics rather than ignoring that file, reaching 98.7 percent pair coverage. On the left, just eleven days in November hit 20.6 million events—2.4 times all of October."
+> "Thank you. Before training any model, we ran an automated column-level quality audit in PySpark. First, we found and removed 46 clicks dated November 12—one day after Double 11—so future leakage could never sneak into our features. That left 54,925,284 clean events. Second, `brand_id` had 91,015 missing values; instead of dropping valid orders, we flagged missingness and counted only distinct known brands. Third, 13.75 million rows—25.03 percent—look like exact duplicates only because `time_stamp` has no hour or minute. Dropping them blindly would erase real repeated browsing, so we kept and documented them. We also cleaned `user_info` demographics rather than ignoring that file, reaching 98.7 percent pair coverage. On the left, just eleven days in November hit 20.6 million events—2.4 times all of October."
 
 ---
 
@@ -121,18 +124,18 @@
 - **`[ACTION]`** Point to `Pair-Level (um_*)` and the two bottom cards (`PySpark Join Optimization` & `Leakage Prevention`).
 
 **English Verbatim:**
-> "Next, our PySpark SQL ETL turns those 55 million events into a clean Gold feature matrix of 260,864 buyer-merchant pairs by 36 features, with zero nulls and zero NaNs. These cover five groups: 9 buyer-level loyalty features, 6 merchant-level popularity features, 14 pair-interaction features, 4 affinity ratios showing share of wallet, and 3 cleaned demographic fields. To keep Spark fast on 55 million rows, we used a `LEFT SEMI JOIN` to restrict pair aggregations strictly to labeled keys, and a `BROADCAST JOIN` for the 1,993-merchant table. Notice one careful detail: instead of filling missing pre-Double-11 recency with an arbitrary sentinel like 185 days, we paired zero recency with a binary `um_has_prior_touch` flag so linear models stay unbiased. Now Jiaqian will present our modeling and evaluation results."
+> "Next, our PySpark SQL ETL turns those 55 million events into a clean Gold feature matrix of 260,864 buyer-merchant pairs by 36 features, with zero nulls and zero NaNs. These cover five groups: 9 buyer-level loyalty features, 6 merchant-level popularity features, 14 pair-interaction features, 4 affinity ratios showing share of wallet, and 3 cleaned demographic fields. To keep Spark fast on 55 million rows, we used a `LEFT SEMI JOIN` to restrict pair aggregations strictly to labeled keys, and a `BROADCAST JOIN` for the 1,993-merchant table. Notice one careful detail: instead of filling missing pre-Double-11 recency with an arbitrary sentinel like 185 days, we paired zero recency with a binary `um_has_prior_touch` flag so linear models stay unbiased. Next, my teammate will present our modeling and evaluation results."
 
 ---
 
-### PART 4 — ZHANG JIAQIAN (`227179`) | `6:00 – 8:30` | Slides 8–10
+### PART 4 — Speaker 4 `[TBD — To Be Chosen]` (ML Scientist) | `6:00 – 8:30` | Slides 8–10
 
 #### Slide 8 — Multi-Model Spark MLlib Comparison (`6:00 – 6:55`)
 - **`[SCREEN]`** Slide 8 (`Stage 2B: Multi-Model Spark MLlib Comparison`)
 - **`[ACTION]`** Point to the clean model table (`Logistic Reg.`, `Random Forest`, `GBT (Champion)`) and PR curve.
 
 **English Verbatim:**
-> "Thank you, Sumaia. Because one shopper can visit multiple stores, random splitting would leak buyer history across sets. We used a strict buyer-disjoint 60-20-20 split by `user_id` and asserted zero buyer overlap. On the held-out test set of 52,063 pairs, only 5.93 percent are repeats. That means predicting 'no repeat' for everyone gives 94.07 percent accuracy while catching zero real buyers. So we evaluated using Precision-Recall AUC rather than accuracy. Comparing three Spark MLlib models, L2-scaled Logistic Regression reached 0.1130 Test AP and 0.6459 ROC-AUC—beating Random Forest at 0.1050 AP because smooth linear boundaries handle sparse ratios well. Gradient Boosted Trees won across every metric: 0.1238 validation AP, 0.1159 test AP, 0.6521 ROC-AUC, and 0.0547 Brier score. Our ablation study also proved removing `user_info` changes Test AP by only minus 0.00039, so behavior strongly dominates demographics."
+> "Thank you. Because one shopper can visit multiple stores, random splitting would leak buyer history across sets. We used a strict buyer-disjoint 60-20-20 split by `user_id` and asserted zero buyer overlap. On the held-out test set of 52,063 pairs, only 5.93 percent are repeats. That means predicting 'no repeat' for everyone gives 94.07 percent accuracy while catching zero real buyers. So we evaluated using Precision-Recall AUC rather than accuracy. Comparing three Spark MLlib models, L2-scaled Logistic Regression reached 0.1130 Test AP and 0.6459 ROC-AUC—beating Random Forest at 0.1050 AP because smooth linear boundaries handle sparse ratios well. Gradient Boosted Trees won across every metric: 0.1238 validation AP, 0.1159 test AP, 0.6521 ROC-AUC, and 0.0547 Brier score. Our ablation study also proved removing `user_info` changes Test AP by only minus 0.00039, so behavior strongly dominates demographics."
 
 ---
 
@@ -150,17 +153,17 @@
 - **`[ACTION]`** Point briefly to the top bars (`um_distinct_items`, `m_buy_to_event_ratio`, `um_buys`) and the 4-row persona table.
 
 **English Verbatim:**
-> "Looking at explainability, the top predictors are pair item breadth (`um_distinct_items`), merchant conversion ratio (`m_buy_to_event_ratio`), and pair purchases (`um_buys`). For unsupervised segmentation using Spark MLlib K-Means, we transparently report that K equals 2 achieves the highest mathematical silhouette score at 0.524. However, for real CRM campaigns, K equals 4 at 0.407 separates shoppers into four actionable personas: Casual Browsers at 4.64 percent repeat rate, Focused Buyers with a high 28.6 percent buy ratio, Active Explorers at 6.09 percent, and Power Shoppers at 7.31 percent. Now Ziheng will demonstrate our live cloud dashboard and close with business recommendations."
+> "Looking at explainability, the top predictors are pair item breadth (`um_distinct_items`), merchant conversion ratio (`m_buy_to_event_ratio`), and pair purchases (`um_buys`). For unsupervised segmentation using Spark MLlib K-Means, we transparently report that K equals 2 achieves the highest mathematical silhouette score at 0.524. However, for real CRM campaigns, K equals 4 at 0.407 separates shoppers into four actionable personas: Casual Browsers at 4.64 percent repeat rate, Focused Buyers with a high 28.6 percent buy ratio, Active Explorers at 6.09 percent, and Power Shoppers at 7.31 percent. Now my teammate will demonstrate our live cloud dashboard and close with business recommendations."
 
 ---
 
-### PART 5 — PAN ZIHENG (`226922`) | `8:30 – 12:00` | Slide 11 + Live Demo + Slide 12
+### PART 5 — Speaker 5 `[TBD — To Be Chosen]` (BI & Cloud Lead) | `8:30 – 12:00` | Slide 11 + Live Demo + Slide 12
 
 #### Slide 11 — Transition to Live Cloud Demo (`8:30 – 8:50`)
 - **`[SCREEN]`** Slide 11 (`Stage 3: Live MongoDB Atlas Dashboard and Logs`) → then **`Alt+Tab` to Browser `Tab 4` (Live Streamlit Cloud Dashboard)**
 
 **English Verbatim:**
-> "Thank you, Jiaqian. Slide 11 shows our terminal PySpark execution logs and MongoDB verification side by side with our deployed Streamlit Cloud app. Rather than showing static screenshots, let me switch right into our live cloud dashboard powered by MongoDB Atlas."
+> "Thank you. Slide 11 shows our terminal PySpark execution logs and MongoDB verification side by side with our deployed Streamlit Cloud app. Rather than showing static screenshots, let me switch right into our live cloud dashboard powered by MongoDB Atlas."
 
 ---
 
@@ -207,34 +210,34 @@
 
 ---
 
-## 5. Top 10 Expected Lecturer Q&A (Pre-Assigned to Group 8 Members)
+## 5. Top 10 Expected Lecturer Q&A (By Speaker Slot / Role)
 
-1. **[LI JIATONG] Why use BOTH Parquet AND MongoDB instead of putting all 54.93M rows into MongoDB?**  
+1. **[Speaker 2 — Data Engineer] Why use BOTH Parquet AND MongoDB instead of putting all 54.93M rows into MongoDB?**  
    - **EN:** *"Polyglot persistence matches each workload to the right engine. Snappy-compressed Parquet partitioned by month excels at Spark's 54.9M-row columnar analytical scans (`3.84×` smaller), while MongoDB Atlas serves low-latency indexed document lookups across `266,123` curated records (`41.1 MiB`). Dumping raw zips into GridFS offers no queryable schema or indexing."*  
 
-2. **[LI JIATONG] What is the difference between running locally and running on Google Colab?**  
+2. **[Speaker 2 — Data Engineer] What is the difference between running locally and running on Google Colab?**  
    - **EN:** *"Both execute the exact same modular `src/` code from GitHub. Locally we ran all 54.93M rows on permanent disk storage and synced outputs to Atlas. Google Colab runs natively on Linux with automatic OpenJDK 17 setup—no Hadoop `winutils` needed—and writes straight to Atlas because Colab's disk is temporary."*  
 
-3. **[ZHANG JIAQIAN] Why is ROC-AUC only 0.6521 instead of 0.90+?**  
+3. **[Speaker 4 — ML Scientist] Why is ROC-AUC only 0.6521 instead of 0.90+?**  
    - **EN:** *"Six-month repeat buying lacks unobserved real-world factors like price, discounts, shipping speed, and competitor offers, so 0.65 ROC-AUC is realistic on IJCAI-15. Accuracy is misleading (`94.07%` for predicting all zeros); our business goal is top-decile ranking, where GBT achieves `2.34×` global lift and `1.92×` within-store lift."*  
 
-4. **[SUMAIA ISLAM] How did you prevent data leakage?**  
+4. **[Speaker 3 — ETL Engineer] How did you prevent data leakage?**  
    - **EN:** *"Three controls: first, we removed `46` post-cutoff clicks from November 12; second, we performed a strict buyer-disjoint `60/20/20` split by `user_id` with zero buyer overlap asserted; third, we selected models and tuned F1 thresholds strictly on the validation set before evaluating the held-out test set."*  
 
-5. **[SUMAIA ISLAM] Why retain 13.75 million exact duplicate log rows (`25.03%`)?**  
+5. **[Speaker 3 — ETL Engineer] Why retain 13.75 million exact duplicate log rows (`25.03%`)?**  
    - **EN:** *"Because `time_stamp` only records month and day without hour, minute, or second, repeated views of the same item on the same day look identical. Dropping them would erase real high-intent browsing signals, so we quantified and transparently retained them."*  
 
-6. **[SUMAIA ISLAM] Why use `um_has_prior_touch` instead of filling missing recency with `185`?**  
+6. **[Speaker 3 — ETL Engineer] Why use `um_has_prior_touch` instead of filling missing recency with `185`?**  
    - **EN:** *"An arbitrary sentinel like `185` biases linear models like Logistic Regression into treating 'never visited before' as 185 days of inactivity. Pairing a `0/1` indicator with zero recency cleanly removes that distortion."*  
 
-7. **[ZHANG JIAQIAN] Why include `user_info_format1.csv` if ablation Test AP delta is only `-0.00039`?**  
+7. **[Speaker 4 — ML Scientist] Why include `user_info_format1.csv` if ablation Test AP delta is only `-0.00039`?**  
    - **EN:** *"We never silently drop an available table by intuition. We audited missingness, cleaned and encoded age/gender, proved quantitatively via ablation that behavioral features dominate demographics, and retained them in `user_profiles` and Tab 2 for transparent CRM analysis."*  
 
-8. **[ZHANG JIAQIAN] Why report both Global Lift (`2.34×`) and Within-Store Lift (`1.92×`)?**  
+8. **[Speaker 4 — ML Scientist] Why report both Global Lift (`2.34×`) and Within-Store Lift (`1.92×`)?**  
    - **EN:** *"Global ranking can look strong just by favoring naturally loyal flagship stores. Evaluating independent per-store 10% quotas across `246` eligible merchants (`≥50` test pairs) proves the model truly ranks buyers inside each individual storefront."*  
 
-9. **[ZHANG JIAQIAN] Why choose K=4 personas when K=2 has a higher Silhouette score (`0.524` vs. `0.407`)?**  
+9. **[Speaker 4 — ML Scientist] Why choose K=4 personas when K=2 has a higher Silhouette score (`0.524` vs. `0.407`)?**  
    - **EN:** *"We report both transparently: K=2 gives the strongest mathematical split, while K=4 separates buyers into four distinct, actionable CRM personas—Casual Browsers, Focused Buyers, Active Explorers, and Power Shoppers—with tailored marketing playbooks."*  
 
-10. **[PAN ZIHENG / PING WENCHAO] Why default Incremental Attribution to `50%` in the ROI planner?**  
+10. **[Speaker 5 / PING WENCHAO] Why default Incremental Attribution to `50%` in the ROI planner?**  
     - **EN:** *"Observational logs cannot separate organic repeat buyers from voucher-induced buyers. Using `50%` conservatively stress-tests profit—showing only D1 breaks even—and justifies running a randomized within-store A/B holdout trial before scaling coupon spend."*

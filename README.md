@@ -50,6 +50,15 @@ Stage 3 — Live Interactive Executive BI Dashboard (Streamlit + Plotly + pymong
 
 ---
 
+## Key Verified Results
+
+- **Storage Compression:** Month-partitioned Snappy Bronze Parquet compressed `user_log_format1.csv` from `1,821.7 MiB` to `475.0 MiB` (`3.84×` compression, `73.9%` saved).
+- **MongoDB Atlas Serving Layer:** `5` indexed collections totaling `266,123` live documents (`41.1 / 512 MiB`).
+- **Champion Model (`GBTClassifier`):** Val AP `0.1238`, Test AP **`0.1159`**, Test ROC-AUC **`0.6521`**, Brier `0.0547`, F1 `0.1752` (vs. `94.07%` majority-class Accuracy baseline).
+- **Operational Lift:** Global Top-10% **`2.34×` Lift** (95% bootstrap CI `2.19×–2.48×`, `23.4%` repeats captured); Within-Store Top-10% **`1.92×` Lift** across `246` eligible stores (`≥50` test pairs).
+
+---
+
 ## Repository Structure
 
 ```text
@@ -89,9 +98,13 @@ CCS4406_Group_Project_Tmall/
 │   └── CCS4406_Group_Project_Report.pdf
 ├── presentation/
 │   ├── build_slides.py                  # Auto-generates clean UPM 12-slide 16:9 PPTX w/ speaker notes
+│   ├── build_script_pdfs.py             # Generates pure-black printable PDFs for both 15-min scripts
 │   ├── CCS4406_Group_Project_Presentation.pptx
 │   ├── CCS4406_Group_Project_Presentation.pdf
-│   └── Presentation_Script_15min.md     # 15-min presentation outline, demo runbook & Q&A
+│   ├── Presentation_Script_15min.md     # Bilingual EN+ZH 15-min unified script & Q&A
+│   ├── Presentation_Script_15min.pdf    # Printable bilingual script PDF
+│   ├── Presentation_Script_15min_EN.md  # Pure-English 15-min unified script & Q&A
+│   └── Presentation_Script_15min_EN.pdf # Printable pure-English script PDF
 ├── docker-compose.yml                   # Optional Docker MongoDB 7 + Mongo Express setup
 ├── requirements.txt                     # Lightweight Streamlit Cloud dashboard deps (Python 3.12–3.14)
 ├── requirements-pipeline.txt            # Pinned full pipeline deps (Python 3.12 + PySpark 3.5.4)
